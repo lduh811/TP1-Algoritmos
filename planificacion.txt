@@ -35,4 +35,9 @@ con respecto a todos los vértices del otro y viceversa. El vértice que dé la 
 -->implementar una funcion que devuelva el punto de contacto de dos cr
 
 1.3 Choques
+Si dos objetos chocan hay que hacer unas cuentas que actualize su v y su w. No hay mucha vuelta. 
+Ver apunte para las cuentas.
+-->implementar funcion choque();
 
+1.4 Rozamiento
+Más cuentas. (creo que) para implementar el rozamiento hace falta agregar algunos parámetros a la parte de choques.
