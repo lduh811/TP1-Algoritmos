@@ -3,6 +3,7 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <math.h>
 
 
 struct geometria *leer_geometrias(FILE *f, size_t *n) {
@@ -174,29 +175,21 @@ void actualizar_cr(cuerpo_rigido_t *cr, float dt) {
     poligono_rotar(&cr->geometria, cr->w * dt);                      // a' 
 }
 
-void relajar_crs(cuerpo_rigido_t *cr1, cuerpo_rigido_t *cr2, vector_t *n, float d) {
+void relajar_crs(cuerpo_rigido_t *cr1, cuerpo_rigido_t *cr2, vector_t n, float d) {
     if(cr1->m_inv == 0 && cr2->m_inv == 0) return;
 
     if(cr1->m_inv == 0) {
-        vector_t cm_b; 
-        cm_b.x = cr1->geometria.cm.x + d*n->x;
-        cm_b.y = cr1->geometria.cm.y + d*n->y;
+        vector_t cm_b = combinacion_lineal(cr2->geometria.cm, n, 1, d);
         poligono_set_cm(&cr2->geometria, cm_b);
     }
     if(cr2->m_inv == 0) {
-        vector_t cm_a; 
-        cm_a.x = cr1->geometria.cm.x - d*n->x;
-        cm_a.y = cr1->geometria.cm.y - d*n->y;
+        vector_t cm_a = combinacion_lineal(cr2->geometria.cm, n, 1, -d);
         poligono_set_cm(&cr1->geometria, cm_a);
     }
     else {
-        vector_t cm_a; 
-        cm_a.x = cr1->geometria.cm.x - d*n->x/2;
-        cm_a.y = cr1->geometria.cm.y - d*n->y/2;
+        vector_t cm_a = combinacion_lineal(cr2->geometria.cm, n, 1, d / -2);
         poligono_set_cm(&cr1->geometria, cm_a);
-        vector_t cm_b; 
-        cm_b.x = cr1->geometria.cm.x + d*n->x/2;
-        cm_b.y = cr1->geometria.cm.y + d*n->y/2;
+        vector_t cm_b = combinacion_lineal(cr2->geometria.cm, n, 1, d / 2);
         poligono_set_cm(&cr2->geometria, cm_b);
     }
 }
@@ -211,8 +204,7 @@ static vector_t punto_mas_cercano(vector_t x0, vector_t x1, vector_t x) {
     if(alfa > 1) 
         return x1;
     else {
-        b.x *= alfa; b.y *= alfa;
-        return vector_sumar(x0, b);
+        return combinacion_lineal(x0, b, 1, alfa);
     }
 }
 
@@ -253,6 +245,30 @@ vector_t punto_de_contacto(cuerpo_rigido_t *cr1, cuerpo_rigido_t *cr2) {
     }
 
     return p_min;
+}
+
+void crs_choque(cuerpo_rigido_t *a, cuerpo_rigido_t *b, vector_t p, vector_t n, float e) {
+    if(a->m_inv != 0 || b->m_inv != 0) {
+            vector_t r_ap_p = vector_perpendicular(vector_restar(p, a->geometria.cm));
+            vector_t v_ap = combinacion_lineal(a->v, r_ap_p, 1, a->w);
+            
+            vector_t r_bp_p = vector_perpendicular(vector_restar(p, b->geometria.cm));
+            vector_t v_bp = combinacion_lineal(b->v, r_bp_p, 1, b->w);
+
+            float v_n = vector_producto_escalar(vector_restar(v_bp, v_ap), n);
+            if(v_n > 0) return;
+            
+            float k = a->m_inv + b->m_inv + a->i_inv*pow(vector_producto_escalar(r_bp_p, n), 2) + b->i_inv*pow(vector_producto_escalar(r_bp_p, n), 2);
+
+            float j = (-1 - e) * v_n / k;
+
+            a->v = combinacion_lineal(a->v, n, 1, -j * a->m_inv);
+            b->v = combinacion_lineal(b->v, n, 1, j * b->m_inv);
+            
+            a->w = a->w - j*a->i_inv*vector_producto_escalar(r_ap_p, n);
+            b->w = b->w - j*b->i_inv*vector_producto_escalar(r_bp_p, n);
+    }
+    else return;
 }
 
 struct nivel *leer_nivel(FILE *f) {
