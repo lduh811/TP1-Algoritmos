@@ -8,6 +8,13 @@ float vector_producto_vectorial(vector_t a, vector_t b) {
     return a.x * b.y - a.y * b.x;    
 }
 
+vector_t vector_sumar(vector_t a, vector_t b) {
+    vector_t resta;
+    resta.x = a.x + b.x;
+    resta.y = a.y + b.y;
+    return resta;
+}
+
 vector_t vector_restar(vector_t a, vector_t b) {
     vector_t resta;
     resta.x = a.x - b.x;

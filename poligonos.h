@@ -27,6 +27,8 @@ float vector_producto_escalar(vector_t a, vector_t b);
 //Devuelve el producto vectorial entre los vectores a y b
 float vector_producto_vectorial(vector_t a, vector_t b);
 
+vector_t vector_sumar(vector_t a, vector_t b);
+
 vector_t vector_restar(vector_t a, vector_t b);
 
 vector_t vector_perpendicular(vector_t a);
