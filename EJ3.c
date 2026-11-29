@@ -1,4 +1,5 @@
 #include "EJ3.h"
+#include "cuerpo_rigido.h"
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -173,6 +174,86 @@ void actualizar_cr(cuerpo_rigido_t *cr, float dt) {
     poligono_rotar(&cr->geometria, cr->w * dt);                      // a' 
 }
 
+void relajar_crs(cuerpo_rigido_t *cr1, cuerpo_rigido_t *cr2, vector_t *n, float d) {
+    if(cr1->m_inv == 0 && cr2->m_inv == 0) return;
+
+    if(cr1->m_inv == 0) {
+        vector_t cm_b; 
+        cm_b.x = cr1->geometria.cm.x + d*n->x;
+        cm_b.y = cr1->geometria.cm.y + d*n->y;
+        poligono_set_cm(&cr2->geometria, cm_b);
+    }
+    if(cr2->m_inv == 0) {
+        vector_t cm_a; 
+        cm_a.x = cr1->geometria.cm.x - d*n->x;
+        cm_a.y = cr1->geometria.cm.y - d*n->y;
+        poligono_set_cm(&cr1->geometria, cm_a);
+    }
+    else {
+        vector_t cm_a; 
+        cm_a.x = cr1->geometria.cm.x - d*n->x/2;
+        cm_a.y = cr1->geometria.cm.y - d*n->y/2;
+        poligono_set_cm(&cr1->geometria, cm_a);
+        vector_t cm_b; 
+        cm_b.x = cr1->geometria.cm.x + d*n->x/2;
+        cm_b.y = cr1->geometria.cm.y + d*n->y/2;
+        poligono_set_cm(&cr2->geometria, cm_b);
+    }
+}
+
+static vector_t punto_mas_cercano(vector_t x0, vector_t x1, vector_t x) {
+    vector_t a = vector_restar(x, x0);
+    vector_t b = vector_restar(x1, x0);
+    float alfa = vector_producto_escalar(a, b) / vector_producto_escalar(b,b);
+
+    if(alfa < 0) 
+        return x0;
+    if(alfa > 1) 
+        return x1;
+    else {
+        b.x *= alfa; b.y *= alfa;
+        return vector_sumar(x0, b);
+    }
+}
+
+vector_t punto_de_contacto(cuerpo_rigido_t *cr1, cuerpo_rigido_t *cr2) {
+    vector_t p_min; float d_min;
+    for(size_t i = 0; i < cr1->geometria.n; i++) {
+        vector_t x0 = cr1->geometria.coordenadas[i];
+        vector_t x1 = cr1->geometria.coordenadas[(i + 1) % cr1->geometria.n];
+
+        for(size_t j = 0; j < cr2->geometria.n; j++); {
+            vector_t vertice = cr2->geometria.coordenadas[i];
+            vector_t p = punto_mas_cercano(x0, x1, vertice);
+            
+            if(i == 0) {
+                d_min = vector_norma(p);
+                continue;
+            }
+            
+            float d = vector_norma(p);
+            if(d < d_min) {
+                p_min = p; d_min = d;
+            }
+        }
+    }
+    for(size_t i = 0; i < cr2->geometria.n; i++) {
+        vector_t x0 = cr2->geometria.coordenadas[i];
+        vector_t x1 = cr2->geometria.coordenadas[(i + 1) % cr2->geometria.n];
+
+        for(size_t j = 0; j < cr1->geometria.n; j++); {
+            vector_t vertice = cr1->geometria.coordenadas[i];
+            vector_t p = punto_mas_cercano(x0, x1, vertice);
+            
+            float d = vector_norma(p);
+            if(d < d_min) {
+                p_min = p; d_min = d;
+            }
+        }
+    }
+
+    return p_min;
+}
 
 struct nivel *leer_nivel(FILE *f) {
     if (f == NULL) {

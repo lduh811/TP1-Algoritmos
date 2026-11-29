@@ -10,6 +10,10 @@ typedef struct {
 
 cuerpo_rigido_t *crear_cr_vacio(); //reserva memoria cr con todo en cero
 void destruir_cr(cuerpo_rigido_t *cr); //libera la geometria y el cuerpo
-void inicializar_cr(cuerpo_rigido_t *cr, poligono_t geom, vector_t v, float w, float densidad); //"carga" el cuerpo. calcula m_inv y i_inv a partir de la geometria y densidad
+bool inicializar_cr(cuerpo_rigido_t *cr, poligono_t geom, vector_t v, float w, float densidad); //"carga" el cuerpo. calcula m_inv y i_inv a partir de la geometria y densidad
+
 void actualizar_cr(cuerpo_rigido_t *cr, float dt);
+void relajar_crs(cuerpo_rigido_t *cr1, cuerpo_rigido_t *cr2); //hace que dos objetos que intersecan dejen de penetrarse
+vector_t punto_de_contacto(cuerpo_rigido_t *cr1, cuerpo_rigido_t *cr2); //calcula el punto de contacto de dos cuerpos rigidos que no penetran entre sí
+
 #endif
