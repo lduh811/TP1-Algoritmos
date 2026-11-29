@@ -27,7 +27,7 @@ float vector_producto_escalar(vector_t a, vector_t b);
 //Devuelve el producto vectorial entre los vectores a y b
 float vector_producto_vectorial(vector_t a, vector_t b);
 
-vector_t vector_sumar(vector_t a, vector_t b);
+vector_t combinacion_lineal(vector_t v1, vector_t v2, float a, float b); //devuelve la combinacion lineal a*v1 + b*v2
 
 vector_t vector_restar(vector_t a, vector_t b);
 

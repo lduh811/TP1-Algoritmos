@@ -8,11 +8,11 @@ float vector_producto_vectorial(vector_t a, vector_t b) {
     return a.x * b.y - a.y * b.x;    
 }
 
-vector_t vector_sumar(vector_t a, vector_t b) {
-    vector_t resta;
-    resta.x = a.x + b.x;
-    resta.y = a.y + b.y;
-    return resta;
+vector_t combinacion_lineal(vector_t v1, vector_t v2, float a, float b) {
+    vector_t cl;
+    cl.x = v1.x*a + v2.x*b;
+    cl.y = v1.y*a + v2.y*b;
+    return cl;
 }
 
 vector_t vector_restar(vector_t a, vector_t b) {
