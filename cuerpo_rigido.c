@@ -1,6 +1,3 @@
-#ifndef "CUERPO_RIGIDO_H"
-#define "CUERPO_RIGIDO_H"
-
 #include "poligonos.h"
 #include "EJ3.h"
 #include "cuerpo_rigido.h"
@@ -63,6 +60,82 @@ bool inicializar_cr(cuerpo_rigido_t *cr, poligono_t geom, vector_t v, float w, f
 void actualizar_cr(cuerpo_rigido_t *cr, float dt) {
     poligono_trasladar(&cr->geometria, cr->v.x * dt, cr->v.y * dt);  // cm' 
     poligono_rotar(&cr->geometria, cr->w * dt);                      // a' 
+}
+
+static vector_t punto_mas_cercano(vector_t x0, vector_t x1, vector_t x) {
+    vector_t a = vector_restar(x, x0);
+    vector_t b = vector_restar(x1, x0);
+    float alfa = vector_producto_escalar(a, b) / vector_producto_escalar(b,b);
+
+    if(alfa < 0) 
+        return x0;
+    if(alfa > 1) 
+        return x1;
+    else
+        return combinacion_lineal(x0, b, 1, alfa);
+}
+
+vector_t punto_de_contacto(cuerpo_rigido_t *cr1, cuerpo_rigido_t *cr2) {
+    vector_t p_min; float d_min;
+    for(size_t i = 0; i < cr1->geometria.n; i++) {
+        vector_t x0 = cr1->geometria.coordenadas[i];
+        vector_t x1 = cr1->geometria.coordenadas[(i + 1) % cr1->geometria.n];
+
+        for(size_t j = 0; j < cr2->geometria.n; j++); {
+            vector_t vertice = cr2->geometria.coordenadas[i];
+            vector_t p = punto_mas_cercano(x0, x1, vertice);
+            
+            if(i == 0) {
+                d_min = vector_norma(p);
+                continue;
+            }
+            
+            float d = vector_norma(p);
+            if(d < d_min) {
+                p_min = p; d_min = d;
+            }
+        }
+    }
+    for(size_t i = 0; i < cr2->geometria.n; i++) {
+        vector_t x0 = cr2->geometria.coordenadas[i];
+        vector_t x1 = cr2->geometria.coordenadas[(i + 1) % cr2->geometria.n];
+
+        for(size_t j = 0; j < cr1->geometria.n; j++); {
+            vector_t vertice = cr1->geometria.coordenadas[i];
+            vector_t p = punto_mas_cercano(x0, x1, vertice);
+            
+            float d = vector_norma(p);
+            if(d < d_min) {
+                p_min = p; d_min = d;
+            }
+        }
+    }
+
+    return p_min;
+}
+
+void crs_choque(cuerpo_rigido_t *a, cuerpo_rigido_t *b, vector_t p, vector_t n, float e) {
+    if(a->m_inv != 0 || b->m_inv != 0) {
+            vector_t r_ap_p = vector_perpendicular(vector_restar(p, a->geometria.cm));
+            vector_t v_ap = combinacion_lineal(a->v, r_ap_p, 1, a->w);
+            
+            vector_t r_bp_p = vector_perpendicular(vector_restar(p, b->geometria.cm));
+            vector_t v_bp = combinacion_lineal(b->v, r_bp_p, 1, b->w);
+
+            float v_n = vector_producto_escalar(vector_restar(v_bp, v_ap), n);
+            if(v_n > 0) return;
+            
+            float k = a->m_inv + b->m_inv + a->i_inv*pow(vector_producto_escalar(r_bp_p, n), 2) + b->i_inv*pow(vector_producto_escalar(r_bp_p, n), 2);
+
+            float j = (-1 - e) * v_n / k;
+
+            a->v = combinacion_lineal(a->v, n, 1, -j * a->m_inv);
+            b->v = combinacion_lineal(b->v, n, 1, j * b->m_inv);
+            
+            a->w = a->w - j*a->i_inv*vector_producto_escalar(r_ap_p, n);
+            b->w = b->w - j*b->i_inv*vector_producto_escalar(r_bp_p, n);
+    }
+    else return;
 }
 
 void relajar_crs(cuerpo_rigido_t *cr1, cuerpo_rigido_t *cr2, vector_t n, float d) {

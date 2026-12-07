@@ -1,6 +1,7 @@
 #ifndef EJ3_H
 #define EJ3_H
 
+#include <SDL2/SDL.h>
 #include "poligonos.h"
 #include "cuerpo_rigido.h"
 #include <stdint.h>
@@ -10,6 +11,10 @@
 #include <stdlib.h>
 #include <ctype.h>
 #include <math.h>
+
+#define VENTANA_ANCHO 800
+#define VENTANA_ALTO 600
+
 
 enum materiales_t {MADERA, VIDRIO, PIEDRA, FIJO, PERSONAJE, LETRA, FONDO};
 
@@ -52,4 +57,9 @@ typedef struct nivel nivel_t;
 struct geometria *leer_geometrias(FILE *f, size_t *n);
 struct asset *leer_assets(FILE *f, size_t *n);
 struct nivel *leer_nivel(FILE *f);
+
+
+geometria_t *cargar_geometria(geometria_t *geometrias, bloque_t *bloque, size_t n_geom);
+cuerpo_rigido_t *cargar_cr(geometria_t *geometrias, bloque_t *bloque, size_t n_geom);
+void *dibujar_cr(SDL_Renderer *renderer, cuerpo_rigido_t *cr, int cam_x, int cam_y, float e, enum materiales_t material);
 #endif
