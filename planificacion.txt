@@ -41,3 +41,22 @@ Ver apunte para las cuentas.
 
 1.4 Rozamiento
 Más cuentas. (creo que) para implementar el rozamiento hace falta agregar algunos parámetros a la parte de choques.
+
+2. SIMULACIÓN
+Cada paso de la simulación abarca un delta t. Hay que testearlo.
+
+Cómo convertir los archivos en cuerpos rigidos?
+En el archivo hay geometrías, assets y niveles.
+Nivel -> (n) Bloques
+Bloque -> (1) Geometria -> (n) coordenadas
+En un nivel hay n bloques para cargar. En una bloque hay que dibujar n lineas.
+
+Las coordenadas sirven para calcular el área (masa e inercia). 
+El TDA bloque_t contiene toda la informacion que haga falta además de las coordenadas.
+En un cuerpo_rigido_t se puede guardar todo eso gracias a que implementa poligono_t.
+Es decir, con pasar la información del archivo directo a un cuerpo_rigido_t debería alcanzar.
+
+->implementar función cargar_cr() que cree un cr por cada bloque
+->implementar una función dibujar_cr() que dibuje un cr 
+
+3. JUEGO
