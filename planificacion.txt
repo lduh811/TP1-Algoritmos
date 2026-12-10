@@ -37,26 +37,27 @@ con respecto a todos los vértices del otro y viceversa. El vértice que dé la 
 1.3 Choques
 Si dos objetos chocan hay que hacer unas cuentas que actualize su v y su w. No hay mucha vuelta. 
 Ver apunte para las cuentas.
--->implementar funcion choque();
+-->implementar funcion choque(); que devuelva v_n, que sirve para más adelante
 
 1.4 Rozamiento
 Más cuentas. (creo que) para implementar el rozamiento hace falta agregar algunos parámetros a la parte de choques.
 
 2. SIMULACIÓN
 Cada paso de la simulación abarca un delta t. Hay que testearlo.
-
-Cómo convertir los archivos en cuerpos rigidos?
-En el archivo hay geometrías, assets y niveles.
-Nivel -> (n) Bloques
-Bloque -> (1) Geometria -> (n) coordenadas
-En un nivel hay n bloques para cargar. En una bloque hay que dibujar n lineas.
-
-Las coordenadas sirven para calcular el área (masa e inercia). 
-El TDA bloque_t contiene toda la informacion que haga falta además de las coordenadas.
-En un cuerpo_rigido_t se puede guardar todo eso gracias a que implementa poligono_t.
-Es decir, con pasar la información del archivo directo a un cuerpo_rigido_t debería alcanzar.
-
-->implementar función cargar_cr() que cree un cr por cada bloque
-->implementar una función dibujar_cr() que dibuje un cr 
+Lo ideal sería implementar directamente una función void simular() que cambie valores de cada cuerpo rigido después de un dt.
+Sin embargo, hay que extraer varios valores para el juego...
 
 3. JUEGO
+Version e impacto no son datos aparte: pertenecen al mismo objeto que el cuerpo rígido. Conviene juntarlos en un TDA nuevo.
+-->implementar un TDA objeto_t
+-->implementar funciones de creación, destrucción
+También se podrían implementar funciones objeto_es_fijo, objeto_registrar_impacto.
+Para la cuestión de los puntos y la evolucion de los objetos, una función objeto_evaluar vendría bien
+
+En vez de hacer un arreglo de objetos a partir del nivel y sus bloques, se puede pensar en crear un TDA que facilite
+la destrucción y agregación de objetos en el nivel
+
+-->implementar un TDA mundo_t
+-->implementar funciones mundo_quitar, mundo_agregar
+
+Para la simulación se puede implementar una función mundo_paso o algo así, teniendo en cuenta las reglas del juego.
