@@ -1,3 +1,5 @@
+/*En esta biblioteca vamos a guardar todo lo referido al procesamiento de ARCHIVOS!*/
+
 #ifndef EJ3_H
 #define EJ3_H
 

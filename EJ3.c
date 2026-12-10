@@ -163,6 +163,16 @@ cuerpo_rigido_t *cargar_cr(geometria_t *geometrias, bloque_t *bloque, size_t n_g
     return cr;
 }
 
+cuerpo_rigido_t *cargar_crs(geometria_t *geometrias, bloque_t *bloque, size_t n_geom) {
+    cuerpo_rigido_t *crs = malloc(sizeof(cuerpo_rigido_t) * nivel->n_bloques); //guardo los bloques en la lista cr[]
+    for(size_t k = 0; k < nivel->n_bloques; k++) {
+        bloque_t bloque = nivel_bloques[k];
+        
+        &crs[k] = cargar_cr(geometrias, bloque, n_geom);
+    }
+    return crs;
+}
+
 void *dibujar_cr(SDL_Renderer *renderer, cuerpo_rigido_t *cr, int cam_x, int cam_y, float e, enum materiales_t material) {
     switch(material) {
         case MADERA:

@@ -114,7 +114,7 @@ vector_t punto_de_contacto(cuerpo_rigido_t *cr1, cuerpo_rigido_t *cr2) {
     return p_min;
 }
 
-void crs_choque(cuerpo_rigido_t *a, cuerpo_rigido_t *b, vector_t p, vector_t n, float e) {
+float crs_choque(cuerpo_rigido_t *a, cuerpo_rigido_t *b, vector_t p, vector_t n, float e) {
     if(a->m_inv != 0 || b->m_inv != 0) {
             vector_t r_ap_p = vector_perpendicular(vector_restar(p, a->geometria.cm));
             vector_t v_ap = combinacion_lineal(a->v, r_ap_p, 1, a->w);
@@ -123,7 +123,7 @@ void crs_choque(cuerpo_rigido_t *a, cuerpo_rigido_t *b, vector_t p, vector_t n, 
             vector_t v_bp = combinacion_lineal(b->v, r_bp_p, 1, b->w);
 
             float v_n = vector_producto_escalar(vector_restar(v_bp, v_ap), n);
-            if(v_n > 0) return;
+            if(v_n > 0) return v_n;
             
             float k = a->m_inv + b->m_inv + a->i_inv*pow(vector_producto_escalar(r_bp_p, n), 2) + b->i_inv*pow(vector_producto_escalar(r_bp_p, n), 2);
 
@@ -135,7 +135,7 @@ void crs_choque(cuerpo_rigido_t *a, cuerpo_rigido_t *b, vector_t p, vector_t n, 
             a->w = a->w - j*a->i_inv*vector_producto_escalar(r_ap_p, n);
             b->w = b->w - j*b->i_inv*vector_producto_escalar(r_bp_p, n);
     }
-    else return;
+    else return v_n;
 }
 
 void relajar_crs(cuerpo_rigido_t *cr1, cuerpo_rigido_t *cr2, vector_t n, float d) {

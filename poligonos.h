@@ -1,3 +1,5 @@
+/*Biblioteca con funciones hechas en EJ1 y EJ2*/
+
 #ifndef POLIGONOS_H
 #define POLIGONOS_H
 
