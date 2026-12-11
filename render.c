@@ -1,0 +1,37 @@
+#include "render.h"
+//ESTA FUE UNA FUNCION QUE PENSE HACE UN TIEMPO PERO NO SE PUEDE USAR ASÍ, DIRECTO CON UN CR. TENDRIA QUE SER CON UN OBJETO, MEJOR.
+//ES DECIR, LA FIRMA NO VALE
+void *dibujar_cr(SDL_Renderer *renderer, cuerpo_rigido_t *cr, int cam_x, int cam_y, float e, enum materiales_t material) {
+    switch(material) {
+        case MADERA:
+            color[0] = 255; color[1] = 255; color[2] = 0;
+            break;
+        case VIDRIO:
+            color[0] = 128; color[1] = 128; color[2] = 255;
+            break;
+        case PIEDRA:
+            color[0] = 128; color[1] = 128; color[2] = 128;
+            break;
+        case FIJO:
+            color[0] = 255; color[1] = 255; color[2] = 0;
+            break;
+        case PERSONAJE:
+            color[0] = 255; color[1] = 128; color[2] = 128;
+            break;
+    }
+    
+    poligono_t geom = cr->geometria;
+    for(size_t i = 0; i < geom.n; i++) {
+        vector_t v_1 = geom.cs[i];
+        vector_t v_2 = geom.cs[(i + 1) % geom.n];
+        
+        int u1 = ((VENTANA_ANCHO / 2) + (v_1.x - x) * e);
+        int v1 = ((VENTANA_ALTO / 2) - (v_1.y - y) * e);
+
+        int u2 = ((VENTANA_ANCHO / 2) + (v_2.x - x) * e);
+        int v2 = ((VENTANA_ALTO / 2) - (v_2.y - y) * e);
+
+        SDL_SetRenderDrawColor(renderer, color[0], color[1], color[2], 0x00);
+        SDL_RenderDrawLine(renderer, u1, v1, u2, v2);
+    }
+}
