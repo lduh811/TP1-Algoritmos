@@ -32,7 +32,7 @@ static float momento_inercia(const poligono_t *p, float masa) {
     return masa / 6.0f * num / den;
 }
 
-bool inicializar_cr(cuerpo_rigido_t *cr, poligono_t geom, vector_t v, float w, float densidad) {
+bool inicializar_cr(cuerpo_rigido_t *cr, poligono_t geom, float densidad) {
     if (cr == NULL)
         return false;
 
@@ -46,10 +46,14 @@ bool inicializar_cr(cuerpo_rigido_t *cr, poligono_t geom, vector_t v, float w, f
             i_inv = 1.0f / inercia;
         }
     }
+    else {
+        m->inv = 0;
+        i_inv = 0;
+    }
     cuerpo_rigido_t tmp = {
         .geometria = geom,
-        .v = v,
-        .w = w,
+        .v = 0,
+        .w = 0,
         .m_inv = m_inv,
         .i_inv = i_inv,
     };
