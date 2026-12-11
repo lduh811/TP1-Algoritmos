@@ -59,9 +59,11 @@ typedef struct nivel nivel_t;
 struct geometria *leer_geometrias(FILE *f, size_t *n);
 struct asset *leer_assets(FILE *f, size_t *n);
 struct nivel *leer_nivel(FILE *f);
+void destruir_geometrias(geometria_t *geometrias, size_t n);
+void destruir_assets(asset_t *assets, size_t n);
+void destruir_nivel(nivel_t *nivel);
 
-
-geometria_t *cargar_geometria(geometria_t *geometrias, bloque_t *bloque, size_t n_geom);
+geometria_t *cargar_geometria(geometria_t *geometrias, char *nombre, size_t n_geom);
 cuerpo_rigido_t *cargar_cr(geometria_t *geometrias, bloque_t *bloque, size_t n_geom);
 void *dibujar_cr(SDL_Renderer *renderer, cuerpo_rigido_t *cr, int cam_x, int cam_y, float e, enum materiales_t material);
 #endif

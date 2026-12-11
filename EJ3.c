@@ -140,27 +140,15 @@ void destruir_nivel(nivel_t *nivel) {
     free(nivel);
 }
 
-geometria_t *cargar_geometria(geometria_t *geometrias, bloque_t *bloque, size_t n_geom) {
+geometria_t *cargar_geometria(geometria_t *geometrias, char *nombre, size_t n_geom) {
     geometria_t *geom = NULL;
     for (size_t j = 0; j < n_geom; j++) {
-        if (strcmp(geometrias[j].nombre, bloque->geometria) == 0) {
+        if (strcmp(geometrias[j].nombre, nombre) == 0) {
             geom = &geometrias[j];
             break;
         }
     }
     return geom;
-}
-
-cuerpo_rigido_t *cargar_cr(geometria_t *geometrias, bloque_t *bloque, size_t n_geom) {
-    cuerpo_rigido_t *cr = crear_cr_vacio();
-
-    geometria_t *geometria = cargar_geometria(geometrias, bloque, n_geom);
-    poligono_t *coordenadas = poligono_crear(geometria->cs, geometria->n_coords);
-    poligono_transformar(coordenadas, bloque->cm, bloque->angulo);
-
-    vector_t quieto = {0,0};
-    if(!inicializar_cr(cr, coordenadas, quieto, 0, 10)) return NULL;
-    return cr;
 }
 
 cuerpo_rigido_t *cargar_crs(geometria_t *geometrias, bloque_t *bloque, size_t n_geom) {
