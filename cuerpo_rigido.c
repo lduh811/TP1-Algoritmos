@@ -10,14 +10,16 @@ void destruir_cr(cuerpo_rigido_t *cr) {
     if (cr == NULL)
         return;
     poligono_destruir(&cr->geometria);
-    free(cr);}
+    free(cr);
+}
 
+//VARIAS FUNCIONES NO ESTA EN EL TDA DE POLIGONOS    
 static float momento_inercia(const poligono_t *p, float masa) {
     size_t n = poligono_cantidad_vertices(p);
     float num = 0, den = 0;
 
     for (size_t i = 0; i < n; i++) {
-        vector_t a = poligono_vertice(p, i);
+        vector_t a = poligono_vertice(p, i); 
         vector_t b = poligono_vertice(p, (i + 1) % n);  //el último se une con el primero
 
         float cruz = producto_vectorial_modulo(a, b);
@@ -119,7 +121,7 @@ vector_t punto_de_contacto(cuerpo_rigido_t *cr1, cuerpo_rigido_t *cr2) {
 }
 
 float crs_choque(cuerpo_rigido_t *a, cuerpo_rigido_t *b, vector_t p, vector_t n, float e) {
-    if(a->m_inv != 0 || b->m_inv != 0) {
+    if(a->m_inv != 0 && b->m_inv != 0) {
             vector_t r_ap_p = vector_perpendicular(vector_restar(p, a->geometria.cm));
             vector_t v_ap = combinacion_lineal(a->v, r_ap_p, 1, a->w);
             
@@ -139,7 +141,7 @@ float crs_choque(cuerpo_rigido_t *a, cuerpo_rigido_t *b, vector_t p, vector_t n,
             a->w = a->w - j*a->i_inv*vector_producto_escalar(r_ap_p, n);
             b->w = b->w - j*b->i_inv*vector_producto_escalar(r_bp_p, n);
     }
-    else return v_n;
+    else return 0;
 }
 
 void relajar_crs(cuerpo_rigido_t *cr1, cuerpo_rigido_t *cr2, vector_t n, float d) {
@@ -160,4 +162,4 @@ void relajar_crs(cuerpo_rigido_t *cr1, cuerpo_rigido_t *cr2, vector_t n, float d
         poligono_set_cm(&cr2->geometria, cm_b);
     }
 }
-#endif
+
