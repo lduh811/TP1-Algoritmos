@@ -63,6 +63,7 @@ bool inicializar_cr(cuerpo_rigido_t *cr, poligono_t geom, float densidad) {
     return true;
 }
 
+//ESTA FUNCIÓN NO CONTEMPLA LA ACELERACION DE LA GRAVEDAD. HAY QUE CAMBIAR TAMBIEN cr->v !!!
 void actualizar_cr(cuerpo_rigido_t *cr, float dt) {
     poligono_trasladar(&cr->geometria, cr->v.x * dt, cr->v.y * dt);  // cm' 
     poligono_rotar(&cr->geometria, cr->w * dt);                      // a' 
