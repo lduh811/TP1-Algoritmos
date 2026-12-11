@@ -1,4 +1,16 @@
-QUEDA DOCUMENTAR FUNCIONES Y CONTRATOS
+QUEDA DOCUMENTAR FUNCIONES Y CONTRATOS!!! no olvidarse
+Este documento es mi "traducción" de las consignas del profe en código.
+
+main / juego      ?
+render            lee el mundo y dibuja
+-----------------------------------------------------------
+mundo_t           colección de objetos, paso, puntaje, disparo
+objeto_t          rol, material, versión, cr
+-----------------------------------------------------------
+-------------------------estas capas de acá abajo existen por separado!-------------------------
+cuerpo_rigido_t   física                |  
+poligono_t                              |  archivos.h        geometria_t, asset_t, bloque_t, nivel_t, materiales_t
+vector_t                                |
 
 1. FISICA
 1.1 Cuerpo rígido
@@ -48,6 +60,7 @@ Lo ideal sería implementar directamente una función void simular() que cambie 
 Sin embargo, hay que extraer varios valores para el juego...
 
 3. JUEGO
+3.1 Reglas
 Version e impacto no son datos aparte: pertenecen al mismo objeto que el cuerpo rígido. Conviene juntarlos en un TDA nuevo.
 -->implementar un TDA objeto_t
 -->implementar funciones de creación, destrucción
@@ -61,3 +74,14 @@ la destrucción y agregación de objetos en el nivel
 -->implementar funciones mundo_quitar, mundo_agregar
 
 Para la simulación se puede implementar una función mundo_paso o algo así, teniendo en cuenta las reglas del juego.
+
+3.2 Interacción con el usuario
+Todo con el mouse. "La única manera de saber si durante un movimiento el botón está apretando es teniendo una variable
+que seteemos cuando se presiona y cuando se suelta para utilizarla después" no sé qué significa esto.
+
+*Si el usuario aprieta mueve el mouse se mueve la cámara
+    --> Operaciones parecidas al Ejercicio 3 con coordenadas. Detalles en la consigna.
+*Si el usuario aprieta el mouse a 2 de distancia de (1.5, 9) (gomera) --> es un disparo
+    -->Se tensará la gomera entre su origen y un máximo de 7.5. Si es menor a 2 no hay disparo.
+    Si el disparo es efectivo, se suma un pájaro en donde esté el final de la gomera, 
+    y con velocidad lineal de 5 veces la longitud del elástico CON EL ÁNGULO CORRESPONDIENTE.
