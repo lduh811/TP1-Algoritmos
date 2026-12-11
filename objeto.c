@@ -25,13 +25,12 @@ static float rol_densidad(rol_t rol) {
 }
 
 objeto_t *objeto_crear(geometria_t *geometrias, bloque_t *bloque, size_t n_geom) {
-
     cuerpo_rigido_t *cr = crear_cr_vacio();
     if(cr == NULL) return NULL;
 
     geometria_t *geometria = cargar_geometria(geometrias, bloque->geometria, n_geom);
     if(geometria == NULL) {
-        destruir_cr(cr)
+        destruir_cr(cr);
         return NULL;
     }
     poligono_t *coordenadas = poligono_crear(geometria->cs, geometria->n_coords);
@@ -54,7 +53,7 @@ objeto_t *objeto_crear(geometria_t *geometrias, bloque_t *bloque, size_t n_geom)
     o->rol = rol_de_geometria(bloque->geometria);
     o->version = 0; o->impacto_max = 0;
     float densidad = rol_densidad(o->rol);
-    if(!inicializar_cr(cr, coordenadas, densidad, 10)) {
+    if(!inicializar_cr(cr, *coordenadas, densidad)) {
         objeto_destruir(o);
         poligono_destruir(coordenadas);
         return NULL;
@@ -80,21 +79,44 @@ void objeto_registrar_impacto(objeto_t *o, float vn) {
         o->impacto_max = vn;
 }
 
-void objeto_actualizar(objeto_t *o, float dt, int *puntos) {
+bool objeto_actualizar(objeto_t *o, float dt, int *puntos) {
+    actualizar_cr(o->cr, dt);
+
     int inc;
     if(o->rol == ROL_BLOQUE) {
         inc = (int)(o->impacto_max / 10);
-        version += inc;
+        o->version += inc;
         *puntos += 10 * inc;
+        if(o->version >= 4) {   
+            o->impacto_max = 0;
+            return false;
+        }
     }
     if(o->rol == ROL_CHANCHO && o->impacto_max > 5) {
-        objeto_destruir(o);
         *puntos += 5000;
+        o->impacto_max = 0;
+        return false;
     }
 
     if(o->rol == ROL_PAJARO) {
-        vida -= dt;
-        if(vida <= 0) 
-            objeto_destruir(o);
+        o->vida -= dt;
+        if(o->vida <= 10) {
+            o->impacto_max = 0;
+            return false;
+        }
     }
+    
+    o->impacto_max = 0;
+    return true;
+}
+
+void objetos_chocar(objeto_t *o1, objeto_t *o2) {
+    vector_t n; float d;
+    if (!poligono_hay_interseccion(a->cr, b->cr &n, &d) || objeto_es_fijo(o1) && objeto_es_fijo(o2)) 
+        return;
+    relajar_crs(o1->cr, o2->cr, n, d);
+    vector_t p = punto_de_contacto(o1->cr, o2->cr);
+    float vn = crs_choque(o1->cr, o2->cr, p, n, 0.5);
+    objeto_registrar_impacto(o1, vn);
+    objeto_registrar_impacto(o2, vn);
 }
