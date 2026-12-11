@@ -1,16 +1,23 @@
-QUEDA DOCUMENTAR FUNCIONES Y CONTRATOS!!! no olvidarse
 Este documento es mi "traducción" de las consignas del profe en código.
 
+---------------------------------LAS CAPAS DEL TRABAJO---------------------------------------------------------
 main / juego      ?
 render            lee el mundo y dibuja
------------------------------------------------------------
-mundo_t           colección de objetos, paso, puntaje, disparo
-objeto_t          rol, material, versión, cr
------------------------------------------------------------
--------------------------estas capas de acá abajo existen por separado!-------------------------
+----------------------------------------------------------------------------------------------------------------
+mundo_t           colección de objetos, paso, puntaje, disparo. ACA YA DEJAMOS DE USAR LAS BIBLIOTECAS FISICAS
+----------------------------------------------------------------------------------------------------------------
+objeto_t          rol, material, versión, cr ACA JUNTAMOS TODO LO DE ABAJO
+-----------el tda de archivos (no se si es buen nombre) no se mezcla con la fisica y geometria------------------
 cuerpo_rigido_t   física                |  
-poligono_t                              |  archivos.h        geometria_t, asset_t, bloque_t, nivel_t, materiales_t
+poligono_t                              |  archivos        geometria_t, asset_t, bloque_t, nivel_t, materiales_t
 vector_t                                |
+
+COSAS QUE QUEDAN POR HACER:
+*QUEDA DOCUMENTAR FUNCIONES Y CONTRATOS!!! no olvidarse
+*QUEDA IMPLEMENTAR EL ROZAMIENTO EN LA FISICA
+*ALGUNAS FUNCIONES DE cuerpo_rigido.c NO ESTAN BIEN. HAY COMENTARIOS AHÍ
+*EN EL TDA MUNDO NO IMPLEMENTÉ LAS PRIMITIVAS mundo_agregar, mundo_quitar.
+*GRAFICOS, INTERACCION CON EL USUARIO, MAIN
 
 1. FISICA
 1.1 Cuerpo rígido
@@ -54,28 +61,40 @@ Ver apunte para las cuentas.
 1.4 Rozamiento
 Más cuentas. (creo que) para implementar el rozamiento hace falta agregar algunos parámetros a la parte de choques.
 
-2. SIMULACIÓN
+2. JUEGO
 Cada paso de la simulación abarca un delta t. Hay que testearlo.
 Lo ideal sería implementar directamente una función void simular() que cambie valores de cada cuerpo rigido después de un dt.
 Sin embargo, hay que extraer varios valores para el juego...
 
-3. JUEGO
-3.1 Reglas
-Version e impacto no son datos aparte: pertenecen al mismo objeto que el cuerpo rígido. Conviene juntarlos en un TDA nuevo.
+MI PROPUESTA
+2.1 TDA objeto_t
+El profe agregó variables "version" e impacto". no son datos aparte: pertenecen al mismo objeto que el cuerpo rígido. 
+Conviene juntarlos en un TDA nuevo, que integre todas las capas inferiores ()
+
 -->implementar un TDA objeto_t
 -->implementar funciones de creación, destrucción
-También se podrían implementar funciones objeto_es_fijo, objeto_registrar_impacto.
-Para la cuestión de los puntos y la evolucion de los objetos, una función objeto_evaluar vendría bien
+-->implementar funciones objeto_es_fijo, objeto_registrar_impacto
+Para el caso de choque de dos objetos, se puede implementar una función objetos_choque()
+Para la cuestión de los puntos y la evolucion de los objetos con los golpes, una función objeto_actualizar sería ideal.
 
+2.2 SIMULACION DE UN NIVEL
 En vez de hacer un arreglo de objetos a partir del nivel y sus bloques, se puede pensar en crear un TDA que facilite
-la destrucción y agregación de objetos en el nivel
+la destrucción y agregación de objetos en el nivel. Va a funcionar SOLO con funciones del TDA OBJETO para respetar 
+las capas de abstracción (por eso hay una función objetos_choque)
 
 -->implementar un TDA mundo_t
--->implementar funciones mundo_quitar, mundo_agregar
+-->implementar funciones mundo_quitar(), mundo_agregar()
+-->implementar función mundo_actualizar(), que mueva en un paso la simulacion
 
-Para la simulación se puede implementar una función mundo_paso o algo así, teniendo en cuenta las reglas del juego.
+Con la información que devuelven los objetos
 
-3.2 Interacción con el usuario
+3. GRAFICADO
+Habría que armar una biblioteca con las funciones de renderizado. Primero hagamos los graficos chotos del EJ3, después
+sumamos cosas para que use texturas y eso.
+Hace unos días, cuando estaba haciendo sin planificar, hice una función cr_dibujar() que dibuja las coordenadas de un cr. 
+Se puede adaptar.
+
+4. INTERACCIÓN CON EL USUARIO
 Todo con el mouse. "La única manera de saber si durante un movimiento el botón está apretando es teniendo una variable
 que seteemos cuando se presiona y cuando se suelta para utilizarla después" no sé qué significa esto.
 
