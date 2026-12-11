@@ -3,7 +3,6 @@
 #ifndef EJ3_H
 #define EJ3_H
 
-#include <SDL2/SDL.h>
 #include "poligonos.h"
 #include "cuerpo_rigido.h"
 #include <stdint.h>
@@ -16,7 +15,6 @@
 
 #define VENTANA_ANCHO 800
 #define VENTANA_ALTO 600
-
 
 enum materiales_t {MADERA, VIDRIO, PIEDRA, FIJO, PERSONAJE, LETRA, FONDO};
 
@@ -65,5 +63,4 @@ void destruir_nivel(nivel_t *nivel);
 
 geometria_t *cargar_geometria(geometria_t *geometrias, char *nombre, size_t n_geom);
 cuerpo_rigido_t *cargar_cr(geometria_t *geometrias, bloque_t *bloque, size_t n_geom);
-void *dibujar_cr(SDL_Renderer *renderer, cuerpo_rigido_t *cr, int cam_x, int cam_y, float e, enum materiales_t material);
 #endif
