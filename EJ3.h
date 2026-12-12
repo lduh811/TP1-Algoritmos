@@ -13,9 +13,6 @@
 #include <ctype.h>
 #include <math.h>
 
-#define VENTANA_ANCHO 800
-#define VENTANA_ALTO 600
-
 enum materiales_t {MADERA, VIDRIO, PIEDRA, FIJO, PERSONAJE, LETRA, FONDO};
 
 struct geometria {
