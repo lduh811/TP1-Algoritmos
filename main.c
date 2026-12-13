@@ -1,7 +1,7 @@
 #include <stdbool.h>
 #include <stdio.h>
 #include <math.h>
-#include "EJ3.h"
+#include "simulacion.h"
 
 
 #define JUEGO_FPS 24
@@ -18,12 +18,6 @@ int main(int argc, char *argv[]) {
 
     // BEGIN código del alumno
     unsigned char color[3] = {0xff, 0, 0};
-
-    int x = 0;
-    int y = 0;
-    vector_t g = {0, -9.81};
-    //vector_t cm = {x,y};
-    float e = 5;
 
     FILE *f = fopen("./archivos_20262_tp1/assets.bin", "rb");    
     if(f == NULL) {
@@ -75,16 +69,32 @@ int main(int argc, char *argv[]) {
         SDL_Quit();
         return 1;
     }
+    
+    int x = 30;
+    int y = 12;
+    vector_t g = {0, -9.81};
+    //vector_t cm = {x,y};
+    float e = 10;
 
-    int x = 0, y = 0;
-    float e = 5;
-    int puntos = 0;
-    
-    
-    bool termino = false;
-    
     unsigned int ticks = SDL_GetTicks();
-    while(!termino) {
+
+    bool termino_el_juego = false, termino_el_nivel = false;
+    bool m_arrastre = false, disparo = false;
+
+    //Se crea el primer nivel
+    mundo_t *m = mundo_crear(nivel, geometrias); 
+
+    while(!termino_el_juego) {
+
+        //si termina el nivel:
+        if(termino_el_nivel) {
+            mundo_destruir(m);
+            destruir_nivel(nivel);
+            nivel = leer_nivel(f);
+            m = mundo_crear(nivel, geometrias);
+        }
+
+        //idea para la interacción con el usuario, hay que ajustar la firma de funciones
         if(SDL_PollEvent(&event)) {
             if (event.type == SDL_QUIT)
                 break;
@@ -96,12 +106,30 @@ int main(int argc, char *argv[]) {
                 // En cualquier evento de mouse podemos obtener la coordenada del mouse con:
                 int u = event.motion.x;
                 int v = event.motion.y;
+                if(m_arrastre) {
+                    arrastrar_pantalla(u, v);
+                }
             }
             else if(event.type == SDL_MOUSEBUTTONDOWN && event.button.button == SDL_BUTTON_LEFT) {
                 // Este evento se dispara cuando el usuario presiona el botón del mouse
+                int u = event.motion.x;
+                int v = event.motion.y;
+                if(gomera_tomar(g, u, v)) {
+                    gomera_tensar(g, u, v);
+                }
+                else
+                    m_arrastre = true;
             }
             else if(event.type == SDL_MOUSEBUTTONUP && event.button.button == SDL_BUTTON_LEFT) {
                 // Este evento se dispara cuando el usuario suelta el botón del mouse.
+                int u = event.motion.x;
+                int v = event.motion.y;
+                if(m_arrastre) 
+                    m_arrastre = false;
+                else
+                    vector_t pajaro_vel, pajaro_cm;
+                    gomera_soltar(u,v);
+
             }
         }
         // END código del alumno
@@ -109,19 +137,20 @@ int main(int argc, char *argv[]) {
         SDL_RenderClear(renderer);
         SDL_SetRenderDrawColor(renderer, 0xFF, 0xFF, 0xFF, 0x00);
 
-        // BEGIN código del alumno
-        for(size_t k = 0; k < nivel->n_bloques; k++) { //dibujado
-            dibujar_cr(renderer, &crs[k], x, y, e, bloque.material);
+        //simulacion
+        for(size_t i = 0; i < 200; i++) {
+            actualizar_mundo(m, (float) 1 / (24*200));
         }
-        // END código del alumno
 
-            SDL_RenderPresent(renderer);
-            ticks = SDL_GetTicks() - ticks;
-            if(ticks < 1000 / JUEGO_FPS)
-                SDL_Delay(1000 / JUEGO_FPS - ticks);
-            else
-                printf("Perdiendo cuadros\n");
-            ticks = SDL_GetTicks();
+        //renderizado
+
+        SDL_RenderPresent(renderer);
+        ticks = SDL_GetTicks() - ticks;
+        if(ticks < 1000 / JUEGO_FPS)
+            SDL_Delay(1000 / JUEGO_FPS - ticks);
+        else
+            printf("Perdiendo cuadros\n");
+        ticks = SDL_GetTicks();
     }    
 
     // BEGIN código del alumno
