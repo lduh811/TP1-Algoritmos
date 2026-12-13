@@ -49,7 +49,7 @@ bool inicializar_cr(cuerpo_rigido_t *cr, poligono_t geom, float densidad) {
         }
     }
     else {
-        m->inv = 0;
+        m_inv = 0;
         i_inv = 0;
     }
     cuerpo_rigido_t tmp = {
