@@ -59,5 +59,4 @@ void destruir_assets(asset_t *assets, size_t n);
 void destruir_nivel(nivel_t *nivel);
 
 geometria_t *cargar_geometria(geometria_t *geometrias, char *nombre, size_t n_geom);
-cuerpo_rigido_t *cargar_cr(geometria_t *geometrias, bloque_t *bloque, size_t n_geom);
 #endif
