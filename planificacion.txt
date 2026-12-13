@@ -104,3 +104,6 @@ que seteemos cuando se presiona y cuando se suelta para utilizarla después" no 
     -->Se tensará la gomera entre su origen y un máximo de 7.5. Si es menor a 2 no hay disparo.
     Si el disparo es efectivo, se suma un pájaro en donde esté el final de la gomera, 
     y con velocidad lineal de 5 veces la longitud del elástico CON EL ÁNGULO CORRESPONDIENTE.
+
+ENTONCES se me ocurre hacer un TDA gomera, que guarde informacion sobre la gomera y su estiramiento.
+-->implementar el TDA gomera y primitivas gomera_crear, gomera_tensar, efectivo
