@@ -27,7 +27,6 @@ typedef struct {
 } objeto_t;
 
 objeto_t *objeto_crear(geometria_t *geometrias, bloque_t *bloque, size_t n_geom); //crea un objeto a partir de un bloque y una lista de geometrias determinada
-objeto_t *pajaro_crear(geometria_t *geometrias, nivel_t *nivel, size_t n_geom); //crea un objeto PAJARO, con su rol y vida
 void objeto_posicionar(objeto_t *o, vector_t cm); //ubica el objeto en el cm indicado
 void objeto_arrojar(objeto_t *o, vector_t v); //CAMBIA la velocidad del objeto a v
 void objeto_destruir(objeto_t *o); //libera toda la memoria para el objeto o

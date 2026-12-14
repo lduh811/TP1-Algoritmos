@@ -61,6 +61,7 @@ struct nivel *leer_nivel(FILE *f);
 bloque_t nivel_get_bloque(nivel_t *nivel, size_t i);
 size_t nivel_get_n(nivel_t *n);
 
+
 vector_t bloque_get_cm(bloque_t *bloque);
 enum materiales_t bloque_get_material(bloque_t *bloque);
 double bloque_get_a(bloque_t *bloque);
@@ -70,5 +71,6 @@ void destruir_geometrias(geometria_t *geometrias, size_t n);
 void destruir_assets(asset_t *assets, size_t n);
 void destruir_nivel(nivel_t *nivel);
 
+bloque_t *cargar_bloque(bloque_t *bloques, char *nombre, size_t n_bloques);
 geometria_t *cargar_geometria(geometria_t *geometrias, char *nombre, size_t n_geom);
 #endif

@@ -1,8 +1,9 @@
 #include "render.h"
 //ESTA FUE UNA FUNCION QUE PENSE HACE UN TIEMPO PERO NO SE PUEDE USAR ASÍ, DIRECTO CON UN CR. TENDRIA QUE SER CON UN OBJETO, MEJOR.
-//ES DECIR, LA FIRMA NO VALE
+//ES DECIR, LA FIRMA NO VALE, PERO ES UNA REFERENCIA
 void *dibujar_cr(SDL_Renderer *renderer, objeto_t objeto, int cam_x, int cam_y, float e) {
-    switch(objeto->material) {
+    unsigned char color[3] = {0xff, 0, 0};
+    switch(objeto->material) { //elijo el color en base al material
         case MADERA:
             color[0] = 255; color[1] = 255; color[2] = 0;
             break;
@@ -24,13 +25,15 @@ void *dibujar_cr(SDL_Renderer *renderer, objeto_t objeto, int cam_x, int cam_y, 
     for(size_t i = 0; i < geom.n; i++) {
         vector_t v_1 = geom.cs[i];
         vector_t v_2 = geom.cs[(i + 1) % geom.n];
-        
+
+        //transformo coordenadas de mundo a pantalla
         int u1 = ((VENTANA_ANCHO / 2) + (v_1.x - x) * e);
         int v1 = ((VENTANA_ALTO / 2) - (v_1.y - y) * e);
 
         int u2 = ((VENTANA_ANCHO / 2) + (v_2.x - x) * e);
         int v2 = ((VENTANA_ALTO / 2) - (v_2.y - y) * e);
 
+        //dibujo
         SDL_SetRenderDrawColor(renderer, color[0], color[1], color[2], 0x00);
         SDL_RenderDrawLine(renderer, u1, v1, u2, v2);
     }

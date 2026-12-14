@@ -16,9 +16,6 @@ int main(int argc, char *argv[]) {
     SDL_CreateWindowAndRenderer(VENTANA_ANCHO, VENTANA_ALTO, 0, &window, &renderer);
     SDL_SetWindowTitle(window, "Angry Birds");
 
-    // BEGIN código del alumno
-    unsigned char color[3] = {0xff, 0, 0};
-
     FILE *f = fopen("./archivos_20262_tp1/assets.bin", "rb");    
     if(f == NULL) {
         fprintf(stderr, "Error: archivo corrupto o incompleto.\n");
@@ -73,17 +70,38 @@ int main(int argc, char *argv[]) {
     int x = 30;
     int y = 12;
     vector_t g = {0, -9.81};
-    //vector_t cm = {x,y};
+    vector_t pos_gomera = {1.5, 9}
     float e = 10;
 
     unsigned int ticks = SDL_GetTicks();
 
     bool termino_el_juego = false, termino_el_nivel = false;
-    bool m_arrastre = false, disparo = false;
 
     //Se crea el primer nivel
     mundo_t *m = mundo_crear(nivel, geometrias); 
-    if(mundo_crear == NULL) termino_el_juego = true;
+    if(mundo_crear == NULL) {
+        fprintf(stderr, "Error al crear el mundo.\n")        
+        destruir_geometrias(geometrias, n_geom);
+        destruir_assets(assets, n_assets);
+        destruir_nivel(nivel);
+        SDL_DestroyRenderer(renderer);
+        SDL_DestroyWindow(window);
+        SDL_Quit();
+        return 1;
+    }
+    
+    gomera_t gomera = gomear_crear(pos_gomera, 2, 2, 7,5);
+    if(gomera == NULL) {
+        fprintf(stderr, "Error al crear la gomera.\n")        
+        mundo_destruir(m);
+        destruir_geometrias(geometrias, n_geom);
+        destruir_assets(assets, n_assets);
+        destruir_nivel(nivel);
+        SDL_DestroyRenderer(renderer);
+        SDL_DestroyWindow(window);
+        SDL_Quit();
+        return 1;
+    }
 
     while(!termino_el_juego) {
 
@@ -118,38 +136,53 @@ int main(int argc, char *argv[]) {
                     arrastrar_pantalla(u, v);
                 }
             }
+
             else if(event.type == SDL_MOUSEBUTTONDOWN && event.button.button == SDL_BUTTON_LEFT) {
                 // Este evento se dispara cuando el usuario presiona el botón del mouse
                 int u = event.motion.x;
                 int v = event.motion.y;
-                if(gomera_tomar(g, u, v)) {
-                    gomera_tensar(g, u, v);
+                vector_t mouse = transformar_coordenadas(u, v); //acá hay que convertir coordenadas de pantalla a coordeandas de mundo
+                if(gomera_tomar(gomera, mouse)) {
+                    gomera_tensar(gomera, mouse);
                 }
                 else
                     m_arrastre = true;
             }
+
             else if(event.type == SDL_MOUSEBUTTONUP && event.button.button == SDL_BUTTON_LEFT) {
                 // Este evento se dispara cuando el usuario suelta el botón del mouse.
                 int u = event.motion.x;
                 int v = event.motion.y;
+                vector_t mouse = transformar_coordenadas(u, v);
                 if(m_arrastre) 
                     m_arrastre = false;
-                else{
+                else {
                     vector_t pajaro_vel, pajaro_cm;
-                    gomera_soltar(u,v);
+                    if(gomera_soltar(gomera, mouse, &cm, &vel)) {
+                        if(!mundo_disparar_pajaro(m, bloques, n_bloques, geometrias, n_geometrias, pajaro_cm, pajaro_vel)) {
+                            fprintf(stderr, "Error al disparar el pajaro.\n")        
+                            mundo_destruir(m);
+                            destruir_geometrias(geometrias, n_geom);
+                            destruir_assets(assets, n_assets);
+                            destruir_nivel(nivel);
+                            SDL_DestroyRenderer(renderer);
+                            SDL_DestroyWindow(window);
+                            SDL_Quit();
+                            return 1;
+                        } 
+                    }
                 }
             }
         }
-        // END código del alumno
         SDL_SetRenderDrawColor(renderer, 0x00, 0x00, 0x00, 0x00);
         SDL_RenderClear(renderer);
         SDL_SetRenderDrawColor(renderer, 0xFF, 0xFF, 0xFF, 0x00);
 
         //simulacion
         for(size_t i = 0; i < 200; i++) {
-            actualizar_mundo(m, (float) 1 / (24*200));
+            actualizar_mundo(m, g, (float) 1 / (24*200), 5);
         }
-        if(mundo_n_personajes(m) == 0)
+        if(mundo_get_n_personajes(m) == 0)
             termino_el_nivel = true;
 
         //renderizado
@@ -166,7 +199,6 @@ int main(int argc, char *argv[]) {
     //Fin del juego
     destruir_geometrias(geometrias, n_geom);
     destruir_assets(assets, n_assets);
-    destruir_nivel(nivel);
     fclose(f);
     SDL_DestroyRenderer(renderer);
     SDL_DestroyWindow(window);

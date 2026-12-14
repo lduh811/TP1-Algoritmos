@@ -61,6 +61,14 @@ void actualizar_mundo(mundo_t *m, vector_t g, float dt, float e) {
     }
 }
 
+size_t mundo_get_n_personajes(mundo_t *m) {
+    size_t n = 0;
+    for(size_t i = 0; i < m->n; i++) 
+        if(m->objs[i]->material == PERSONAJE) 
+            n++;
+    return n;
+}
+
 gomera_t *gomera_crear(vector_t pos, float radio_min, float largo_min, float largo_max) {
     gomera_t *g = malloc(sizeof(gomera_t));
     g->pos = pos; g->largo_min = largo_min;
@@ -102,8 +110,19 @@ bool gomera_soltar(gomera_t *g, vector_t mouse, vector_t *cm, vector_t *vel) {
     return true;
 }
 
-void mundo_disparar(mundo_t *m, objeto_t *o, vector_t cm, vector_t v) { 
-    objeto_posicionar(o, cm);
-    objeto_arrojar(o, v);
-    mundo_agregar(m, o);
+void mundo_disparar(mundo_t *m, objeto_t *pajaro, vector_t cm, vector_t v) { 
+    objeto_posicionar(pajaro, cm);
+    objeto_arrojar(pajaro, v);
+    mundo_agregar(m, pajaro);
+}
+
+bool mundo_disparar_pajaro(mundo_t *m, bloque_t *bloques, size_t n_bloques, geometria_t *geometrias, size_t n_geom, vector_t cm, vector_t v) {
+    bloque_t *b_pajaro = cargar_bloque(bloques, "PAJARO", n_bloques);
+    if(b_pajaro == NULL) return false;
+    
+    objeto_t *pajaro = objeto_crear(geometrias, b_pajaro, n_geom);
+    if(pajaro == NULL) return false;
+    
+    mundo_disparar(m, pajaro, cm, v);
+    return true;
 }

@@ -50,7 +50,7 @@ objeto_t *objeto_crear(geometria_t *geometrias, bloque_t *bloque, size_t n_geom)
     }
 
     o->material = bloque_get_material(bloque);
-    o->rol = rol_de_geometria(bloque_get_material(bloque));
+    o->rol = rol_de_geometria(bloque_get_geometria(bloque));
     o->version = 0; o->impacto_max = 0;
 
     float densidad = rol_densidad(o->rol);
@@ -66,18 +66,12 @@ objeto_t *objeto_crear(geometria_t *geometrias, bloque_t *bloque, size_t n_geom)
     return o;
 }
 
-objeto_t *pajaro_crear(geometria_t *geometrias, nivel_t *nivel, size_t n_geom) {
-    objeto_t *pajaro = NULL;
-    for(size_t i = 0; i < nivel_get_n(nivel); i++) {
-        bloque_t bloque = nivel_get_bloque(nivel, i);
-        if(rol_de_geometria(bloque_get_geometria) == ROL_PAJARO) {
-            pajaro = objeto_crear(geometrias, &bloque, n_geom);
-        }
-    }
-    return pajaro;
+
+enum materiales_t objeto_get_material(objeto_t *o) {
+    return o->material;
 }
 
-void objeto_arrojar(objeto_t *o, vector_t cm) {
+void objeto_posicionar(objeto_t *o, vector_t cm) {
     cr_set_cm(o->cr, cm);
 }
 
