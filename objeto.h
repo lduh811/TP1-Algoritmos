@@ -26,9 +26,13 @@ typedef struct {
     float vida; // Son los 10 s de vida que tiene el objeto si es ROL_PAJARO
 } objeto_t;
 
-objeto_t *objeto_crear(geometria_t *geometrias, bloque_t *bloque, size_t n_geom);
-void objeto_destruir(objeto_t *o);
-bool objeto_es_fijo(const objeto_t *o);
+objeto_t *objeto_crear(geometria_t *geometrias, bloque_t *bloque, size_t n_geom); //crea un objeto a partir de un bloque y una lista de geometrias determinada
+objeto_t *pajaro_crear(geometria_t *geometrias, nivel_t *nivel, size_t n_geom); //crea un objeto PAJARO, con su rol y vida
+void objeto_posicionar(objeto_t *o, vector_t cm); //ubica el objeto en el cm indicado
+void objeto_arrojar(objeto_t *o, vector_t v); //CAMBIA la velocidad del objeto a v
+void objeto_destruir(objeto_t *o); //libera toda la memoria para el objeto o
+bool objeto_es_fijo(const objeto_t *o); //indica si un objeto es fijo
+void objeto_actualizar(objeto_t *o, vector_t g, float dt); //actualiza la física del objeto.
 void objeto_registrar_impacto(objeto_t *o, float vn);   // impacto_max = max(impacto_max, vn)
-bool objeto_actualizar(objeto_t *o, float dt, int *puntos); // si el objeto no se destruyó devuelve true, y los puntos sumados a través de *puntos.
-void objetos_chocar(objeto_t *o1, objeto_t *o2) //si los objetos no están efectivamente chocando no hace nada
+bool objeto_evaluar(objeto_t *o, float dt, int *puntos); // si el objeto no se destruyó devuelve true, y los puntos sumados a través de *puntos.
+void objetos_chocar(objeto_t *o1, objeto_t *o2, float e); //si los objetos no están efectivamente chocando no hace nada
