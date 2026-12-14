@@ -67,6 +67,8 @@ void poligono_set_a(poligono_t *poligono, double a);
 
 void poligono_transformar(poligono_t *poligono, vector_t cm, double a);
 
+void normalizar(vector_t *v);
+
 bool poligono_hay_interseccion(const poligono_t *a, const poligono_t *b, vector_t *n, float *d);
 
 #endif

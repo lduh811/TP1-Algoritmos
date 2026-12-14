@@ -37,8 +37,8 @@ static float momento_inercia(const poligono_t *p, float masa) {
 
 //rrecorre cada lado(vertice i con el siguiente) y se acumula las sumatorias
     for(size_t i = 0; i < p->n; i++) {
-        vector_t a = p->coordenadas[i];
-        vector_t b = p->coordenadas[(i + 1) % p->n];
+        vector_t a = poligono_get_coordenada(p, i);
+        vector_t b = poligono_get_coordenada(p, (i + 1) % p->n);
 
         float cruz = fabsf(vector_producto_vectorial(a, b));
         float q = vector_producto_escalar(a, a) + vector_producto_escalar(a, b)
@@ -56,8 +56,8 @@ static float momento_inercia(const poligono_t *p, float masa) {
 
 
 
-/caarga la geometria y calcula las inversas de masa e inercia
-bool inicializar_cr(cuerpo_rigido_t *cr, poligono_t geom, float densidad) {
+//caarga la geometria y calcula las inversas de masa e inercia
+bool inicializar_cr(cuerpo_rigido_t *cr, poligono_t *geom, float densidad, bool fijo) {
     if (cr == NULL)
         return false;
 
@@ -67,17 +67,18 @@ bool inicializar_cr(cuerpo_rigido_t *cr, poligono_t geom, float densidad) {
     if(copia == NULL)return false;
     
     //si la densidad es 0, queda en 0: -> cuerpo fijo
-       float m_inv = 0, i_inv = 0; 
+    float m_inv = 0, i_inv = 0;
+    if(!fijo)    
         if(densidad > 0) {
-        float masa = densidad * area_poligono(copia);
-        float inercia = momento_inercia(copia, masa);
-        if(masa <= 0 || inercia <= 0) {
-            poligono_destruir(copia);
-            return false;
+            float masa = densidad * area_poligono(copia);
+            float inercia = momento_inercia(copia, masa);
+            if(masa <= 0 || inercia <= 0) {
+                poligono_destruir(copia);
+                return false;
+            }
+            m_inv = 1 / masa;
+            i_inv = 1 / inercia;
         }
-        m_inv = 1 / masa;
-        i_inv = 1 / inercia;
-    }
 
 
 //si ya tenia una geometria, la libera y guarda los datos nuevos(arranca quieto)
@@ -93,13 +94,22 @@ bool inicializar_cr(cuerpo_rigido_t *cr, poligono_t geom, float densidad) {
     return true;
 }
 
+void cr_set_cm(cuerpo_rigido_t *cr, vector_t cm) {
+    poligono_set_cm(cr->geometria, cm);
+}
 
+void cr_set_v(cuerpo_rigido_t *cr, vector_t v) {
+    cr->v = v;
+}
 
+void cr_set_w(cuerpo_rigido_t *cr, float w) {
+    cr->w = w;
+}
 
 
 //avanza el cuerpo un paso de tiempo dt
 void actualizar_cr(cuerpo_rigido_t *cr, vector_t g, float dt) {
-    if(cr->m_inv == 0)
+    if(cr->m_inv == 0 && cr->i_inv == 0)
         return;
 
     // primero la velocidad y después la posición 
@@ -133,11 +143,11 @@ static vector_t punto_mas_cercano(vector_t x0, vector_t x1, vector_t x) {
 static void buscar_contacto(const poligono_t *lados, const poligono_t *vertices,
                             vector_t *p_min, float *d_min) {
     for(size_t i = 0; i < lados->n; i++) {
-        vector_t x0 = lados->cs[i];
-        vector_t x1 = lados->cs[(i + 1) % lados->n];
+        vector_t x0 = poligono_get_coordenada(lados, i);
+        vector_t x1 = poligono_get_coordenada(lados, (i + 1) % lados->n);
 
         for(size_t j = 0; j < vertices->n; j++) {
-            vector_t x = vertices->cs[j];
+            vector_t x = poligono_get_coordenada(vertices, j);
             vector_t p = punto_mas_cercano(x0, x1, x);
             float d = vector_norma(vector_restar(x, p)); // distancia de x a p
             if(d < *d_min) {
@@ -164,8 +174,7 @@ vector_t punto_de_contacto(const cuerpo_rigido_t *a, const cuerpo_rigido_t *b) {
 
 
 // Denominador común de j y jt, para la dirección u
-static float masa_efectiva_inv(const cuerpo_rigido_t *a, const cuerpo_rigido_t *b,
-                               vector_t r_ap_p, vector_t r_bp_p, vector_t u) {
+static float masa_efectiva_inv(const cuerpo_rigido_t *a, const cuerpo_rigido_t *b,  vector_t r_ap_p, vector_t r_bp_p, vector_t u) {
     float ra = vector_producto_escalar(r_ap_p, u);
     float rb = vector_producto_escalar(r_bp_p, u);
     return a->m_inv + b->m_inv + a->i_inv * ra * ra + b->i_inv * rb * rb;
@@ -178,8 +187,7 @@ static float masa_efectiva_inv(const cuerpo_rigido_t *a, const cuerpo_rigido_t *
 
 
 // Resta el impulso j*u en A y lo suma en B (si es fijo, m_inv = i_inv = 0)
-static void aplicar_impulso(cuerpo_rigido_t *a, cuerpo_rigido_t *b,
-                            vector_t r_ap_p, vector_t r_bp_p, vector_t u, float j) {
+static void aplicar_impulso(cuerpo_rigido_t *a, cuerpo_rigido_t *b, vector_t r_ap_p, vector_t r_bp_p, vector_t u, float j) {
     a->v = combinacion_lineal(a->v, u, 1, -j * a->m_inv);
     b->v = combinacion_lineal(b->v, u, 1, j * b->m_inv);
     a->w -= j * a->i_inv * vector_producto_escalar(r_ap_p, u);

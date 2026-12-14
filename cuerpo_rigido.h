@@ -6,8 +6,8 @@ typedef struct {
     poligono_t *geometria;
     vector_t v;
     float w;
-    const float m_inv; // 1/m (masa infinita , cuerpo fijo)
-    const float i_inv; // 1/I (0=> inercia infinita, no rota por fuerzas)
+    float m_inv; // 1/m (masa infinita , cuerpo fijo)
+    float i_inv; // 1/I (0=> inercia infinita, no rota por fuerzas)
 } cuerpo_rigido_t;
 
 //reserva memoria cr con todo en cero, devuelve NULL si falla
@@ -16,8 +16,15 @@ cuerpo_rigido_t *crear_cr_vacio();
 //libera la geometria y el cuerpo, acepta
 void destruir_cr(cuerpo_rigido_t *cr); 
 
-//"carga" el cuerpo. calcula m_inv y i_inv a partir de la geometria y densidad. Si la densidad es 0 el objeto es fijo
-bool inicializar_cr(cuerpo_rigido_t *cr, poligono_t geom, float densidad); 
+//"carga" el cuerpo. calcula m_inv y i_inv a partir de la geometria y densidad. Si fijo == true, m_inv y i_inv son 0.
+bool inicializar_cr(cuerpo_rigido_t *cr, poligono_t *geom, float densidad, bool fijo); 
+
+
+void cr_set_cm(cuerpo_rigido_t *cr, vector_t cm); //define el centro de masa del cr
+
+void cr_set_v(cuerpo_rigido_t *cr, vector_t v);  //define la velocidad lineal del cr
+
+void cr_set_w(cuerpo_rigido_t *cr, float w); //define la velocidad angular del cr
 
 //Aplica la aceleracion g y mueve el cuerpo un paso dt.No hace nasa si es fijo
 void actualizar_cr(cuerpo_rigido_t *cr, vector_t g, float dt);

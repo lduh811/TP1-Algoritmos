@@ -48,6 +48,19 @@ struct geometria *leer_geometrias(FILE *f, size_t *n) {
     return geoms;
 }
 
+
+char *geometria_get_nombre(geometria_t *geometria) {
+    return geometria->nombre;
+}
+
+vector_t *geometria_get_cs(geometria_t *geometria) {
+    return geometria->cs;
+}
+
+size_t geometria_get_ncords(geometria_t *geometria) {
+    return geometria->n_coords;
+}
+
 static bool leer_asset(FILE *f, asset_t *asset) {
     if(fread(asset->geometria, sizeof(char), 15, f) != 15) return false;
     if(fread(&asset->material, sizeof(int8_t), 1, f) != 1) return false;
@@ -122,6 +135,30 @@ struct nivel *leer_nivel(FILE *f) {
     return nivel;
 }
 
+bloque_t nivel_get_bloque(nivel_t *nivel, size_t i) {
+    return nivel->bloques[i];
+}
+
+size_t nivel_get_n(nivel_t *n) {
+    return n->n_bloques;
+}
+
+
+vector_t bloque_get_cm(bloque_t *bloque) {
+    return bloque->cm;
+}
+
+enum materiales_t bloque_get_material(bloque_t *bloque) {
+    return bloque->material;
+}
+
+double bloque_get_a(bloque_t *bloque) {
+    return bloque->angulo;
+}
+
+char *bloque_get_geometria(bloque_t *bloque) {
+    return bloque->geometria;
+}
 
 void destruir_geometrias(geometria_t *geometrias, size_t n) {
     for (size_t i = 0; i < n; i++)

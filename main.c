@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <math.h>
 #include "simulacion.h"
-
+#include "render.h"
 
 #define JUEGO_FPS 24
 
@@ -83,6 +83,7 @@ int main(int argc, char *argv[]) {
 
     //Se crea el primer nivel
     mundo_t *m = mundo_crear(nivel, geometrias); 
+    if(mundo_crear == NULL) termino_el_juego = true;
 
     while(!termino_el_juego) {
 
@@ -90,8 +91,15 @@ int main(int argc, char *argv[]) {
         if(termino_el_nivel) {
             mundo_destruir(m);
             destruir_nivel(nivel);
+            
             nivel = leer_nivel(f);
-            m = mundo_crear(nivel, geometrias);
+            if(nivel == NULL){
+                termino_el_juego = true;
+                continue;    
+            }
+
+            m = mundo_crear(nivel, geometrias); 
+            if(mundo_crear == NULL) termino_el_juego = true;
         }
 
         //idea para la interacción con el usuario, hay que ajustar la firma de funciones
@@ -126,10 +134,10 @@ int main(int argc, char *argv[]) {
                 int v = event.motion.y;
                 if(m_arrastre) 
                     m_arrastre = false;
-                else
+                else{
                     vector_t pajaro_vel, pajaro_cm;
                     gomera_soltar(u,v);
-
+                }
             }
         }
         // END código del alumno
@@ -141,6 +149,8 @@ int main(int argc, char *argv[]) {
         for(size_t i = 0; i < 200; i++) {
             actualizar_mundo(m, (float) 1 / (24*200));
         }
+        if(mundo_n_personajes(m) == 0)
+            termino_el_nivel = true;
 
         //renderizado
 
@@ -153,13 +163,11 @@ int main(int argc, char *argv[]) {
         ticks = SDL_GetTicks();
     }    
 
-    // BEGIN código del alumno
+    //Fin del juego
     destruir_geometrias(geometrias, n_geom);
     destruir_assets(assets, n_assets);
     destruir_nivel(nivel);
     fclose(f);
-    // END código del alumno
-
     SDL_DestroyRenderer(renderer);
     SDL_DestroyWindow(window);
 

@@ -14,9 +14,7 @@ vector_t                                |
 
 COSAS QUE QUEDAN POR HACER:
 *QUEDA DOCUMENTAR FUNCIONES Y CONTRATOS!!! no olvidarse
-*QUEDA IMPLEMENTAR EL ROZAMIENTO EN LA FISICA
-*ALGUNAS FUNCIONES DE cuerpo_rigido.c NO ESTAN BIEN. HAY COMENTARIOS AHÍ
-*EN EL TDA MUNDO NO IMPLEMENTÉ LAS PRIMITIVAS mundo_agregar, mundo_quitar.
+*TDA Gomera
 *GRAFICOS, INTERACCION CON EL USUARIO, MAIN
 
 1. FISICA
@@ -74,6 +72,8 @@ Conviene juntarlos en un TDA nuevo, que integre todas las capas inferiores ()
 -->implementar un TDA objeto_t
 -->implementar funciones de creación, destrucción
 -->implementar funciones objeto_es_fijo, objeto_registrar_impacto
+EL PAJARO ES UN CASO PARTICULAR! aparece en instancias particulares del nivel
+-->Implementar una función crear_pajaro()
 Para el caso de choque de dos objetos, se puede implementar una función objetos_choque()
 Para la cuestión de los puntos y la evolucion de los objetos con los golpes, una función objeto_actualizar sería ideal.
 
@@ -106,4 +106,5 @@ que seteemos cuando se presiona y cuando se suelta para utilizarla después" no 
     y con velocidad lineal de 5 veces la longitud del elástico CON EL ÁNGULO CORRESPONDIENTE.
 
 ENTONCES se me ocurre hacer un TDA gomera, que guarde informacion sobre la gomera y su estiramiento.
--->implementar el TDA gomera y primitivas gomera_crear, gomera_tensar, efectivo
+-->implementar el TDA gomera y primitivas gomera_crear, gomera_tensar, gomera_soltar
+-->además se crea una funcion mundo_disparar
