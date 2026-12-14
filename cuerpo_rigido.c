@@ -1,11 +1,24 @@
 #include "poligonos.h"
-#include "EJ3.h"
+
 #include "cuerpo_rigido.h"
 
+// pongo ifndef para la prueba de conservacion que dice el eneunciado
+#ifndef MU_E
+#define MU_E 0.5f
+#endif
+#ifndef MU_D
+#define MU_D 0.3f
+#endif
+#define EPSILON_VT 1e-30f // del pdf
+
+// creo un cuerpo vacio (todo en 0)
 cuerpo_rigido_t *crear_cr_vacio(void) {
     return calloc(1, sizeof(cuerpo_rigido_t));
 }
 
+
+
+//llibera primero la geometria y despues el cuerpo
 void destruir_cr(cuerpo_rigido_t *cr) {
     if (cr == NULL)
         return;
@@ -13,17 +26,23 @@ void destruir_cr(cuerpo_rigido_t *cr) {
     free(cr);
 }
 
-//VARIAS FUNCIONES NO ESTA EN EL TDA DE POLIGONOS    
+
+
+
+
+// I = m/6 * sum(Q_i |p_i x p_i+1|) / sum(|p_i x p_i+1|), con el cm en el origen
 static float momento_inercia(const poligono_t *p, float masa) {
-    size_t n = poligono_cantidad_vertices(p);
+
     float num = 0, den = 0;
 
-    for (size_t i = 0; i < n; i++) {
-        vector_t a = poligono_vertice(p, i); 
-        vector_t b = poligono_vertice(p, (i + 1) % n);  //el último se une con el primero
+//rrecorre cada lado(vertice i con el siguiente) y se acumula las sumatorias
+    for(size_t i = 0; i < p->n; i++) {
+        vector_t a = p->coordenadas[i];
+        vector_t b = p->coordenadas[(i + 1) % p->n];
 
-        float cruz = producto_vectorial_modulo(a, b);
-        float q = producto_interno(a, a) + producto_interno(a, b) + producto_interno(b, b);
+        float cruz = fabsf(vector_producto_vectorial(a, b));
+        float q = vector_producto_escalar(a, a) + vector_producto_escalar(a, b)
+                + vector_producto_escalar(b, b);
 
         num += q * cruz;
         den += cruz;
@@ -34,40 +53,65 @@ static float momento_inercia(const poligono_t *p, float masa) {
     return masa / 6.0f * num / den;
 }
 
+
+
+
+/caarga la geometria y calcula las inversas de masa e inercia
 bool inicializar_cr(cuerpo_rigido_t *cr, poligono_t geom, float densidad) {
     if (cr == NULL)
         return false;
 
-    float m_inv = 0, i_inv = 0; 
 
-    if (densidad > 0) {
-        float masa = densidad * poligono_area(&geom);
-        float inercia = momento_inercia(&geom, masa);
-        if (masa > 0 && inercia > 0) {
-            m_inv = 1.0f / masa;
-            i_inv = 1.0f / inercia;
+    
+    poligono_t *copia = poligono_clonar(geom);
+    if(copia == NULL)return false;
+    
+    //si la densidad es 0, queda en 0: -> cuerpo fijo
+       float m_inv = 0, i_inv = 0; 
+        if(densidad > 0) {
+        float masa = densidad * area_poligono(copia);
+        float inercia = momento_inercia(copia, masa);
+        if(masa <= 0 || inercia <= 0) {
+            poligono_destruir(copia);
+            return false;
         }
+        m_inv = 1 / masa;
+        i_inv = 1 / inercia;
     }
-    else {
-        m_inv = 0;
-        i_inv = 0;
-    }
-    cuerpo_rigido_t tmp = {
-        .geometria = geom,
-        .v = 0,
-        .w = 0,
-        .m_inv = m_inv,
-        .i_inv = i_inv,
-    };
-    memcpy(cr, &tmp, sizeof(tmp));
+
+
+//si ya tenia una geometria, la libera y guarda los datos nuevos(arranca quieto)
+    if(cr->geometria != NULL)
+        poligono_destruir(cr->geometria);
+
+    cr->geometria = copia;
+    cr->v.x = 0;
+    cr->v.y = 0;
+    cr->w = 0;
+    cr->m_inv = m_inv;
+    cr->i_inv = i_inv;
     return true;
 }
 
-//ESTA FUNCIÓN NO CONTEMPLA LA ACELERACION DE LA GRAVEDAD. HAY QUE CAMBIAR TAMBIEN cr->v !!!
-void actualizar_cr(cuerpo_rigido_t *cr, float dt) {
-    poligono_trasladar(&cr->geometria, cr->v.x * dt, cr->v.y * dt);  // cm' 
-    poligono_rotar(&cr->geometria, cr->w * dt);                      // a' 
+
+
+
+
+//avanza el cuerpo un paso de tiempo dt
+void actualizar_cr(cuerpo_rigido_t *cr, vector_t g, float dt) {
+    if(cr->m_inv == 0)
+        return;
+
+    // primero la velocidad y después la posición 
+    cr->v = combinacion_lineal(cr->v, g, 1, dt);  //v = v + g*dt (gravedad)
+
+    vector_t cm = combinacion_lineal(poligono_get_cm(cr->geometria), cr->v, 1, dt);
+    double a = poligono_get_a(cr->geometria) + cr->w * dt;
+    poligono_transformar(cr->geometria, cm, a);
 }
+
+
+
 
 static vector_t punto_mas_cercano(vector_t x0, vector_t x1, vector_t x) {
     vector_t a = vector_restar(x, x0);
@@ -82,85 +126,124 @@ static vector_t punto_mas_cercano(vector_t x0, vector_t x1, vector_t x) {
         return combinacion_lineal(x0, b, 1, alfa);
 }
 
-vector_t punto_de_contacto(cuerpo_rigido_t *cr1, cuerpo_rigido_t *cr2) {
-    vector_t p_min; float d_min;
-    for(size_t i = 0; i < cr1->geometria.n; i++) {
-        vector_t x0 = cr1->geometria.coordenadas[i];
-        vector_t x1 = cr1->geometria.coordenadas[(i + 1) % cr1->geometria.n];
 
-        for(size_t j = 0; j < cr2->geometria.n; j++); {
-            vector_t vertice = cr2->geometria.coordenadas[i];
-            vector_t p = punto_mas_cercano(x0, x1, vertice);
-            
-            if(i == 0) {
-                d_min = vector_norma(p);
-                continue;
-            }
-            
-            float d = vector_norma(p);
-            if(d < d_min) {
-                p_min = p; d_min = d;
-            }
-        }
-    }
-    for(size_t i = 0; i < cr2->geometria.n; i++) {
-        vector_t x0 = cr2->geometria.coordenadas[i];
-        vector_t x1 = cr2->geometria.coordenadas[(i + 1) % cr2->geometria.n];
 
-        for(size_t j = 0; j < cr1->geometria.n; j++); {
-            vector_t vertice = cr1->geometria.coordenadas[i];
-            vector_t p = punto_mas_cercano(x0, x1, vertice);
-            
-            float d = vector_norma(p);
-            if(d < d_min) {
-                p_min = p; d_min = d;
+
+// Compara los lados de un polígono contra los vértices del otro
+static void buscar_contacto(const poligono_t *lados, const poligono_t *vertices,
+                            vector_t *p_min, float *d_min) {
+    for(size_t i = 0; i < lados->n; i++) {
+        vector_t x0 = lados->cs[i];
+        vector_t x1 = lados->cs[(i + 1) % lados->n];
+
+        for(size_t j = 0; j < vertices->n; j++) {
+            vector_t x = vertices->cs[j];
+            vector_t p = punto_mas_cercano(x0, x1, x);
+            float d = vector_norma(vector_restar(x, p)); // distancia de x a p
+            if(d < *d_min) {
+                *d_min = d;
+                *p_min = p;
             }
         }
     }
+}
 
+
+
+vector_t punto_de_contacto(const cuerpo_rigido_t *a, const cuerpo_rigido_t *b) {
+    vector_t p_min = {0, 0};
+    float d_min = INFINITY;
+
+    buscar_contacto(a->geometria, b->geometria, &p_min, &d_min);
+    buscar_contacto(b->geometria, a->geometria, &p_min, &d_min);
     return p_min;
 }
 
-float crs_choque(cuerpo_rigido_t *a, cuerpo_rigido_t *b, vector_t p, vector_t n, float e) {
-    if(a->m_inv != 0 && b->m_inv != 0) {
-            vector_t r_ap_p = vector_perpendicular(vector_restar(p, a->geometria.cm));
-            vector_t v_ap = combinacion_lineal(a->v, r_ap_p, 1, a->w);
-            
-            vector_t r_bp_p = vector_perpendicular(vector_restar(p, b->geometria.cm));
-            vector_t v_bp = combinacion_lineal(b->v, r_bp_p, 1, b->w);
 
-            float v_n = vector_producto_escalar(vector_restar(v_bp, v_ap), n);
-            if(v_n > 0) return v_n;
-            
-            float k = a->m_inv + b->m_inv + a->i_inv*pow(vector_producto_escalar(r_bp_p, n), 2) + b->i_inv*pow(vector_producto_escalar(r_bp_p, n), 2);
 
-            float j = (-1 - e) * v_n / k;
 
-            a->v = combinacion_lineal(a->v, n, 1, -j * a->m_inv);
-            b->v = combinacion_lineal(b->v, n, 1, j * b->m_inv);
-            
-            a->w = a->w - j*a->i_inv*vector_producto_escalar(r_ap_p, n);
-            b->w = b->w - j*b->i_inv*vector_producto_escalar(r_bp_p, n);
-    }
-    else return 0;
+
+// Denominador común de j y jt, para la dirección u
+static float masa_efectiva_inv(const cuerpo_rigido_t *a, const cuerpo_rigido_t *b,
+                               vector_t r_ap_p, vector_t r_bp_p, vector_t u) {
+    float ra = vector_producto_escalar(r_ap_p, u);
+    float rb = vector_producto_escalar(r_bp_p, u);
+    return a->m_inv + b->m_inv + a->i_inv * ra * ra + b->i_inv * rb * rb;
 }
 
-void relajar_crs(cuerpo_rigido_t *cr1, cuerpo_rigido_t *cr2, vector_t n, float d) {
-    if(cr1->m_inv == 0 && cr2->m_inv == 0) return;
 
-    if(cr1->m_inv == 0) {
-        vector_t cm_b = combinacion_lineal(cr2->geometria.cm, n, 1, d);
-        poligono_set_cm(&cr2->geometria, cm_b);
+
+
+
+
+
+// Resta el impulso j*u en A y lo suma en B (si es fijo, m_inv = i_inv = 0)
+static void aplicar_impulso(cuerpo_rigido_t *a, cuerpo_rigido_t *b,
+                            vector_t r_ap_p, vector_t r_bp_p, vector_t u, float j) {
+    a->v = combinacion_lineal(a->v, u, 1, -j * a->m_inv);
+    b->v = combinacion_lineal(b->v, u, 1, j * b->m_inv);
+    a->w -= j * a->i_inv * vector_producto_escalar(r_ap_p, u);
+    b->w += j * b->i_inv * vector_producto_escalar(r_bp_p, u);
+}
+
+
+
+
+
+
+
+float crs_choque(cuerpo_rigido_t *a, cuerpo_rigido_t *b, vector_t p, vector_t n, float e) {
+    if(a->m_inv == 0 && b->m_inv == 0)
+        return 0;
+
+    vector_t r_ap_p = vector_perpendicular(vector_restar(p, poligono_get_cm(a->geometria)));
+    vector_t r_bp_p = vector_perpendicular(vector_restar(p, poligono_get_cm(b->geometria)));
+    vector_t v_ap = combinacion_lineal(a->v, r_ap_p, 1, a->w);
+    vector_t v_bp = combinacion_lineal(b->v, r_bp_p, 1, b->w);
+    vector_t v_ab = vector_restar(v_bp, v_ap);
+
+    float v_n = vector_producto_escalar(v_ab, n);
+    if(v_n > 0)
+        return 0; // ya se están alejando
+
+    float j = -(1 + e) * v_n / masa_efectiva_inv(a, b, r_ap_p, r_bp_p, n);
+    aplicar_impulso(a, b, r_ap_p, r_bp_p, n, j);
+
+    // Fricción, en la dirección tangente
+    vector_t t = vector_perpendicular(n);
+    float v_t = vector_producto_escalar(v_ab, t);
+    if(fabsf(v_t) >= EPSILON_VT) {
+        if(v_t < 0) {
+            t = combinacion_lineal(t, t, -1, 0);
+            v_t = -v_t;
+        }
+        float jt = -(1 + e) * v_t / masa_efectiva_inv(a, b, r_ap_p, r_bp_p, t);
+        if(fabsf(jt) > j * MU_E)
+            jt = -j * MU_D;
+        aplicar_impulso(a, b, r_ap_p, r_bp_p, t, jt);
     }
-    if(cr2->m_inv == 0) {
-        vector_t cm_a = combinacion_lineal(cr2->geometria.cm, n, 1, -d);
-        poligono_set_cm(&cr1->geometria, cm_a);
-    }
-    else {
-        vector_t cm_a = combinacion_lineal(cr2->geometria.cm, n, 1, d / -2);
-        poligono_set_cm(&cr1->geometria, cm_a);
-        vector_t cm_b = combinacion_lineal(cr2->geometria.cm, n, 1, d / 2);
-        poligono_set_cm(&cr2->geometria, cm_b);
-    }
+
+    return fabsf(v_n);
+}
+
+
+
+
+
+
+void relajar_crs(cuerpo_rigido_t *a, cuerpo_rigido_t *b, vector_t n, float d) {
+    bool a_fijo = a->m_inv == 0;
+    bool b_fijo = b->m_inv == 0;
+
+    if(a_fijo && b_fijo)
+        return;
+
+    // fracción de d que se mueve cada uno
+    float fa = a_fijo ? 0 : (b_fijo ? 1 : 0.5f);
+    float fb = 1 - fa;
+
+    // A retrocede y B avanza, cada uno desde SU centro de masa
+    poligono_set_cm(a->geometria,combinacion_lineal(poligono_get_cm(a->geometria), n, 1, -fa * d));
+    poligono_set_cm(b->geometria,combinacion_lineal(poligono_get_cm(b->geometria), n, 1, fb * d));
 }
 
