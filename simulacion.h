@@ -1,6 +1,11 @@
-#include "EJ3.h"
 #include "objeto.h"
 
+/*Representa un conjunto de de objetos que coexisten físicamente como un arreglo en memoria dinámica. 
+Además registra los puntos que junta el jugador en ese mundo según las interacciones de choques entre los objetos del mundo.
+    Invariante de representación:
+    - n coincide con la cantidad de objetos en objs[], y n == 0 si objs == NULL.
+    - el puntaje siempre es >= 0
+*/
 struct mundo {
     objeto_t **objs; //arreglo dinámico de n objetos
     size_t n;
@@ -8,27 +13,57 @@ struct mundo {
 };
 typedef struct mundo mundo_t;
 
-mundo_t *mundo_crear(nivel_t *nivel, geometria_t *geometrias, size_t n_geom); //A partir de un nivel y una lista con geometrias crea un mundo
-void mundo_destruir(mundo_t *m); //elimina el mundo y todos sus objetos
-static void mundo_quitar(mundo_t *m, size_t i); //saca el objeto m->objs[i]
-bool mundo_agregar(mundo_t *m, objeto_t *o); //agrega el objeto o al final de m->objs[]
-void actualizar_mundo(mundo_t *m, vector_t g, float dt, float e); //avanza el mundo un dt y suma puntos si corresponde
-size_t mundo_get_n_personajes(mundo_t *m);
-void mundo_disparar(mundo_t *m, objeto_t *pajaro, vector_t cm, vector_t v) ; //agrega el objeto en cm con velocidad v 
-bool mundo_disparar_pajaro(mundo_t *m, bloque_t *bloques, size_t n_bloques, geometria_t *geometrias, size_t n_geom, vector_t cm, vector_t v); //recibe una lista de bloques y de geometrias, busca un PAJARO y lo dispara en el cm con velocidad v. Devuelve false si no encuentra un PAJARO.
+//A partir de un nivel y una lista con geometrias crea un mundo con puntaje = 0.
+mundo_t *mundo_crear(nivel_t *nivel, geometria_t *geometrias, size_t n_geom); 
 
+//Libera la memoria del mundo y todos sus objetos
+void mundo_destruir(mundo_t *m); 
+
+//saca el objeto en la posicion i del arreglo de objetos de m.
+void mundo_quitar(mundo_t *m, size_t i); 
+
+//Agrega el objeto o al final del arreglo de objetos de m.
+bool mundo_agregar(mundo_t *m, objeto_t *o);
+
+//Recibe un mundo m, una aceleración g, un tiempo dt en segundos y actualiza en un paso de dt a los objetos del mundo. Suma puntos si corresponde.
+void actualizar_mundo(mundo_t *m, vector_t g, float dt, float e); 
+
+//Recibe un mundo m y devuelve la cantidad de objetos con ROL_PERSONAJE en ese mundo.
+size_t mundo_get_n_personajes(mundo_t *m);
+
+//Recibe un objeto, un centro de masa y una velocidad y cambia sus parámetros físicos. Luego lo agrega al mundo m.
+void mundo_disparar(mundo_t *m, objeto_t *o, vector_t cm, vector_t v) ; 
+
+/*Recibe una lista de bloques de tamaño n_bloques, una de geometrias de tamaño n_geometrias y busca una con nombre PAJARO y crea un objeto con esas características. 
+Además recibe una velocidad v y un centro de masa m y agrega el pájaro al mundo y lo dispara. Devuelve false si no encuentra un PAJARO.*/
+bool mundo_disparar_pajaro(mundo_t *m, bloque_t *bloques, size_t n_bloques, geometria_t *geometrias, size_t n_geom, vector_t cm, vector_t v); 
+
+/*Representa la gomera para disparar al pájaro en el mundo, con su posición y elástico. 
+    Invariante de representación:
+    -Si tomada = false, pos = elástico.
+    -Si tomada = true, distancia(pos, elástico) <= largo_max.
+*/
 struct gomera {
-    vector_t pos; //posición de la gomera
-    vector_t elastico; //estiramiento de la gomera
-    float radio_min; //radio minimo de click para agarrar la gomera
-    float largo_min; //largo minimo de estiramiento antes de soltar
-    float largo_max; //largo máximo de estiramiento antes de soltar
-    bool tomada; //indica si la gomera esta tomada (true) o no (false)
+    vector_t pos; 
+    vector_t elastico; 
+    float radio_min; 
+    float largo_min; 
+    float largo_max; 
+    bool tomada; 
 };
 typedef struct gomera gomera_t;
 
+//Recibe una posición, un radio minimo para tomar la gomera, distancias minima y maxima para disparar, y devuelve una gomera dinámica por el nombre, con elástico = posición.
 gomera_t *gomera_crear(vector_t pos, float click_min, float largo_min, float largo_max);
+
+//Libera la memoria asociada a la gomera g
 void gomera_destruir(gomera_t *g);
-bool gomera_tomar(gomera_t *g, vector_t mouse); // true si el click está a menos de click_min
-void gomera_tensar(gomera_t *g, vector_t mouse); // limita la longitud a l_max
-bool gomera_soltar(gomera_t *g, vector_t mouse, vector_t *cm, vector_t *vel); // false si < largo_min. calcula la velocidad del objeto cuando se suelta
+
+//Recibe una gomera y un vector de posicion del mouse. si el mouse está adentro de radio_min de la gomera actualiza elastico a la posición del mouse, tomada = true, y devuelve true.
+bool gomera_tomar(gomera_t *g, vector_t mouse);
+
+//Recibe una gomera, la posición del mouse y, si está tomada, limita la longitud del elástico de la gomera a l_max. 
+void gomera_tensar(gomera_t *g, vector_t mouse); 
+
+//Recibe una gomera tomada y la posición del mouse que la tomo, y devuelve false si < largo_min. En el caso contrario devuelve la posición del elástico y la velocidad calculada por interfaz, y actualiza tomada = false.
+bool gomera_soltar(gomera_t *g, vector_t mouse, vector_t *cm, vector_t *vel); 

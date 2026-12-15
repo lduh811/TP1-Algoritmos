@@ -117,7 +117,7 @@ bool objeto_evaluar(objeto_t *o, float dt, int *puntos) {
 
     if(o->rol == ROL_PAJARO) {
         o->vida -= dt;
-        if(o->vida <= 10) {
+        if(o->vida <= 0) {
             o->impacto_max = 0;
             return false;
         }

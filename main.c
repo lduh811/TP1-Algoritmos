@@ -197,6 +197,7 @@ int main(int argc, char *argv[]) {
     }    
 
     //Fin del juego
+    gomera_destruir(g);
     destruir_geometrias(geometrias, n_geom);
     destruir_assets(assets, n_assets);
     fclose(f);

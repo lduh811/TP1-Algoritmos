@@ -77,6 +77,11 @@ gomera_t *gomera_crear(vector_t pos, float radio_min, float largo_min, float lar
     return g;
 }
 
+
+void gomera_destruir(gomera_t *g) {
+    free(g);
+}
+
 bool gomera_tomar(gomera_t *g, vector_t mouse) {
     if(distancia(mouse, g->pos) >= g->radio_min)
         return false;
@@ -107,6 +112,8 @@ bool gomera_soltar(gomera_t *g, vector_t mouse, vector_t *cm, vector_t *vel) {
 
     *cm  = g->elastico;
     *vel = combinacion_lineal(d, d, 5, 0);
+    
+    g->elastico = g->pos;
     return true;
 }
 
