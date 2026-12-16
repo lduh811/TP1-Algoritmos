@@ -10,17 +10,9 @@ static rol_t rol_de_geometria(const char *nombre) {
 
 static float rol_densidad(rol_t rol) {
     float densidad = 0;
-    switch(rol) {
-        case ROL_BLOQUE:
-            densidad = 10;
-            break;
-        case ROL_CHANCHO:
-            densidad = 10;
-            break;
-        case ROL_PAJARO:
-            densidad = 20;
-            break;
-    }
+    for (size_t i = 0; i < 3; i++)
+        if (TABLA_ROLES[i].rol == rol)
+            densidad = TABLA_ROLES[i].densidad;
     return densidad;
 }
 
