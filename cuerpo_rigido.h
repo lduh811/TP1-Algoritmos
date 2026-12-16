@@ -1,6 +1,7 @@
 /*En esta biblioteca vamos a guardar todo lo referido a la FÍSICA!*/
 
 #ifndef CUERPO_RIGIDO_H
+#define CUERPO_RIGIDO_H
 #include "poligonos.h"
 
 /*Representa físicamente a un cuerpo rígido a partir de un polígono.
@@ -25,6 +26,8 @@ void destruir_cr(cuerpo_rigido_t *cr);
 
 //"carga" el cuerpo. calcula m_inv y i_inv a partir de la geometria y densidad. Si fijo == true, m_inv y i_inv son 0.
 bool inicializar_cr(cuerpo_rigido_t *cr, poligono_t *geom, float densidad, bool fijo); 
+
+poligono_t *cr_get_geom(cuerpo_rigido_t *cr);
 
 //define el centro de masa del cr
 void cr_set_cm(cuerpo_rigido_t *cr, vector_t cm); 

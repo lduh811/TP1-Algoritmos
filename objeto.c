@@ -9,7 +9,7 @@ static rol_t rol_de_geometria(const char *nombre) {
 }
 
 static float rol_densidad(rol_t rol) {
-    float densidad = 0;
+    float densidad = 10;
     for (size_t i = 0; i < 3; i++)
         if (TABLA_ROLES[i].rol == rol)
             densidad = TABLA_ROLES[i].densidad;
@@ -25,7 +25,7 @@ objeto_t *objeto_crear(geometria_t *geometrias, bloque_t *bloque, size_t n_geom)
         destruir_cr(cr);
         return NULL;
     }
-    poligono_t *coordenadas = poligono_crear(geometria, geometria_get_ncords(geometria));
+    poligono_t *coordenadas = poligono_crear(geometria_get_cs(geometria), geometria_get_ncords(geometria));
     if(coordenadas == NULL) {
         destruir_cr(cr);
         poligono_destruir(coordenadas);
@@ -46,21 +46,64 @@ objeto_t *objeto_crear(geometria_t *geometrias, bloque_t *bloque, size_t n_geom)
     o->version = 0; o->impacto_max = 0;
 
     float densidad = rol_densidad(o->rol);
-    if(!inicializar_cr(cr, coordenadas, densidad, o->material == FIJO)) {
+    bool fijo = (o->material == FIJO);
+    if(!inicializar_cr(cr, coordenadas, densidad, fijo)) {
         objeto_destruir(o);
         poligono_destruir(coordenadas);
         return NULL;
     }
 
-    if(o->rol == ROL_PAJARO)
-        o->vida = 10;
     o->cr = cr; 
     return o;
+}
+
+objeto_t *pajaro_crear(geometria_t *geometrias, size_t n_geom) {
+    cuerpo_rigido_t *cr = crear_cr_vacio();
+    if(cr == NULL) return NULL;
+
+    geometria_t *geometria = cargar_geometria(geometrias, "PAJARO", n_geom);
+    if(geometria == NULL) {
+        destruir_cr(cr);
+        return NULL;
+    }
+    poligono_t *coordenadas = poligono_crear(geometria_get_cs(geometria), geometria_get_ncords(geometria));
+    if(coordenadas == NULL) {
+        destruir_cr(cr);
+        poligono_destruir(coordenadas);
+        return NULL;
+    }
+
+    
+    objeto_t *o = malloc(sizeof(objeto_t));
+    if(o == NULL) {
+        destruir_cr(cr);
+        poligono_destruir(coordenadas);
+        return NULL;
+    }
+
+    o->material = PERSONAJE;
+    o->rol = rol_de_geometria("PAJARO");
+    o->version = 0; o->impacto_max = 0;
+
+    float densidad = rol_densidad(o->rol);
+    if(!inicializar_cr(cr, coordenadas, densidad, false)) {
+        objeto_destruir(o);
+        poligono_destruir(coordenadas);
+        return NULL;
+    }
+
+    o->vida = 10;
+    o->cr = cr; 
+    return o;    
 }
 
 
 enum materiales_t objeto_get_material(objeto_t *o) {
     return o->material;
+}
+
+rol_t objeto_get_rol(objeto_t *o) {
+    return o->rol;
 }
 
 void objeto_posicionar(objeto_t *o, vector_t cm) {
@@ -85,7 +128,7 @@ void objeto_actualizar(objeto_t *o, vector_t g, float dt) {
 }
 
 void objeto_registrar_impacto(objeto_t *o, float vn) {
-    float v = vn < 0 ? -v : v;
+    float v = vn < 0 ? -vn : vn;
     if(v > o->impacto_max)
         o->impacto_max = vn;
 }
@@ -119,13 +162,14 @@ bool objeto_evaluar(objeto_t *o, float dt, int *puntos) {
     return true;
 }
 
-void objetos_chocar(objeto_t *o1, objeto_t *o2, float e) {
+bool objetos_chocar(objeto_t *o1, objeto_t *o2, float e, vector_t *contacto) {
     vector_t n; float d;
-    if (!poligono_hay_interseccion(o1->cr, o2->cr, &n, &d) || objeto_es_fijo(o1) && objeto_es_fijo(o2)) 
-        return;
-    relajar_crs(o1->cr, o2->cr, n, d);
+    if (!poligono_hay_interseccion(cr_get_geom(o1->cr), cr_get_geom(o2->cr), &n, &d) || (objeto_es_fijo(o1) && objeto_es_fijo(o2))) 
+        return false;
+    relajar_crs(o1->cr, o2->cr, n , d);
     vector_t p = punto_de_contacto(o1->cr, o2->cr);
     float vn = crs_choque(o1->cr, o2->cr, p, n, e);
     objeto_registrar_impacto(o1, vn);
     objeto_registrar_impacto(o2, vn);
+    *contacto = p; return true;
 }

@@ -212,7 +212,8 @@ bool poligono_hay_interseccion(const poligono_t *a, const poligono_t *b, vector_
     if(distancia > a->radio + b->radio)
         return false;
 
-    float d_anterior, d_actual;
+    float d_min = INFINITY;
+    vector_t n_min = {0, 0};
     for(size_t i = 0; i < a->n; i++) {
         vector_t lado = vector_restar(a->cs[(i+1)%a->n], a->cs[i]); 
         vector_t normal = vector_perpendicular(lado);
@@ -226,17 +227,11 @@ bool poligono_hay_interseccion(const poligono_t *a, const poligono_t *b, vector_
 
         float d1 = proyeccion_a.y - proyeccion_b.x;
         float d2 = proyeccion_b.y - proyeccion_a.x;
-        vector_t n_aux;
-        if(d1 < d2) {
-            d_actual = d1;
-            n_aux.x = -n->x; n_aux.y = -n->y;
+        float dd = d1 < d2 ? d1 : d2;
+        if (dd < d_min) {
+            d_min = dd;
+            n_min = normal;
         }
-        d_actual = d1 < d2 ? d1 : d2;
-        if(i > 0 && d_anterior > d_actual) {
-            *d = d_actual;
-            *n = n_aux; 
-        }
-        d_anterior = d_actual;
     }
 
     for(size_t i = 0; i < b->n; i++) { 
@@ -252,18 +247,14 @@ bool poligono_hay_interseccion(const poligono_t *a, const poligono_t *b, vector_
 
         float d1 = proyeccion_a.y - proyeccion_b.x;
         float d2 = proyeccion_b.y - proyeccion_a.x;
-        vector_t n_aux = normal;
-        if(d1 < d2) {
-            d_actual = d1;
-            n_aux.x = -n_aux.x; n_aux.y = -n_aux.y;
+        float dd = d1 < d2 ? d1 : d2;
+        if (dd < d_min) {
+            d_min = dd;
+            n_min = normal;
         }
-        d_actual = d1 < d2 ? d1 : d2;
-        if(d_anterior > d_actual) {
-            *d = d_actual;
-            *n = n_aux;
-        }
-        d_anterior = d_actual;
     }
-
+    if (vector_producto_escalar(n_min, vector_restar(b->cm, a->cm)) < 0)
+        n_min = combinacion_lineal(n_min, n_min, -1, 0);
+    *d = d_min; *n = n_min;
     return true;
 }

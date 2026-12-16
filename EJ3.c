@@ -6,8 +6,8 @@
 
 static bool leer_geometria(FILE *f, geometria_t *geom) {
     if (fread(geom->nombre, sizeof(char), 15, f) != 15) return false;
-    if (fread(&geom->ancho, sizeof(int16_t), 1, f) != 1) return false;
-    if (fread(&geom->alto, sizeof(int16_t), 1, f) != 1) return false;
+    if (fread(&geom->ancho, sizeof(float), 1, f) != 1) return false;
+    if (fread(&geom->alto, sizeof(float), 1, f) != 1) return false;
     if (fread(&geom->n_coords, sizeof(int16_t), 1, f) != 1) return false;
 
     geom->cs = malloc(sizeof(vector_t) * geom->n_coords);
@@ -191,11 +191,12 @@ geometria_t *cargar_geometria(geometria_t *geometrias, char *nombre, size_t n_ge
 bloque_t *cargar_bloque(bloque_t *bloques, char *geometria, size_t n_bloques) {
     bloque_t *bloque = NULL;
     for (size_t j = 0; j < n_bloques; j++) {
+        printf("Bloque.geometria = %s\n", bloques[j].geometria);
         if (strcmp(bloques[j].geometria, geometria) == 0) {
             bloque = &bloques[j];
             break;
         }
     }
-    return bloques;
+    return bloque;
 }
 

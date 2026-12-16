@@ -22,7 +22,7 @@ cuerpo_rigido_t *crear_cr_vacio(void) {
 void destruir_cr(cuerpo_rigido_t *cr) {
     if (cr == NULL)
         return;
-    poligono_destruir(&cr->geometria);
+    poligono_destruir(cr->geometria);
     free(cr);
 }
 
@@ -68,10 +68,11 @@ bool inicializar_cr(cuerpo_rigido_t *cr, poligono_t *geom, float densidad, bool 
     
     //si la densidad es 0, queda en 0: -> cuerpo fijo
     float m_inv = 0, i_inv = 0;
-    if(!fijo)    
+    if(!fijo) {
+        float area = area_poligono(copia);
+        float masa = densidad * area;
+        float inercia = momento_inercia(copia, masa);    
         if(densidad > 0) {
-            float masa = densidad * area_poligono(copia);
-            float inercia = momento_inercia(copia, masa);
             if(masa <= 0 || inercia <= 0) {
                 poligono_destruir(copia);
                 return false;
@@ -79,7 +80,7 @@ bool inicializar_cr(cuerpo_rigido_t *cr, poligono_t *geom, float densidad, bool 
             m_inv = 1 / masa;
             i_inv = 1 / inercia;
         }
-
+    }
 
 //si ya tenia una geometria, la libera y guarda los datos nuevos(arranca quieto)
     if(cr->geometria != NULL)
@@ -92,6 +93,11 @@ bool inicializar_cr(cuerpo_rigido_t *cr, poligono_t *geom, float densidad, bool 
     cr->m_inv = m_inv;
     cr->i_inv = i_inv;
     return true;
+}
+
+
+poligono_t *cr_get_geom(cuerpo_rigido_t *cr) {
+    return cr->geometria;
 }
 
 void cr_set_cm(cuerpo_rigido_t *cr, vector_t cm) {
@@ -160,7 +166,7 @@ static void buscar_contacto(const poligono_t *lados, const poligono_t *vertices,
 
 
 
-vector_t punto_de_contacto(const cuerpo_rigido_t *a, const cuerpo_rigido_t *b) {
+vector_t punto_de_contacto(cuerpo_rigido_t *a, cuerpo_rigido_t *b) {
     vector_t p_min = {0, 0};
     float d_min = INFINITY;
 

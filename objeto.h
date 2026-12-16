@@ -1,6 +1,7 @@
 /*Esta librería es una especie de condensación bloque_t-cuerpo_rigido_t.
 la principal utilidad esta en la parte de los choques y versiones*/
-
+#ifndef OBJETO_H
+#define OBJETO_H
 #include "EJ3.h"
 
 //cada objeto tiene ciertas propiedades según su rol, que define su tipo de geometria o material
@@ -39,6 +40,12 @@ typedef struct {
 //crea un objeto a partir de un bloque y una lista de geometrias determinada, asociando por el nombre un rol determinado. Los pájaros se inicializan con vida = 10, y los bloques con version = 0.
 objeto_t *objeto_crear(geometria_t *geometrias, bloque_t *bloque, size_t n_geom); 
 
+objeto_t *pajaro_crear(geometria_t *geometrias, size_t n_geom);
+
+enum materiales_t objeto_get_material(objeto_t *o);
+
+rol_t objeto_get_rol(objeto_t *o);
+
 //ubica el objeto en el cm indicado
 void objeto_posicionar(objeto_t *o, vector_t cm);
 
@@ -71,4 +78,5 @@ En todos los casos se resetea impacto_max a 0.*/
 bool objeto_evaluar(objeto_t *o, float dt, int *puntos); 
 
 //si los objetos no están efectivamente chocando no hace nada. En el caso contrario, actualiza sus físicas y registra el impacto del choque en los dos objetos.
-void objetos_chocar(objeto_t *o1, objeto_t *o2, float e); 
+bool objetos_chocar(objeto_t *o1, objeto_t *o2, float e, vector_t *contacto);  
+#endif
