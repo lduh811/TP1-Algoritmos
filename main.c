@@ -4,7 +4,7 @@
 #include "simulacion.h"
 #include "render.h"
 
-#define JUEGO_FPS 24
+#define JUEGO_FPS 5
 
 int main(int argc, char *argv[]) {
     SDL_Init(SDL_INIT_VIDEO);
@@ -224,8 +224,8 @@ int main(int argc, char *argv[]) {
     }    
 
     //Fin del juego
-    mundo_destruir(m);          // seguro con NULL
-    destruir_nivel(nivel);      // seguro con NULL
+    if(m != NULL) mundo_destruir(m);
+    if(nivel != NULL) destruir_nivel(nivel);
     gomera_destruir(gomera);
     destruir_geometrias(geometrias, n_geom);
     destruir_assets(assets, n_assets);
