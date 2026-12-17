@@ -42,8 +42,8 @@ static float momento_inercia(const poligono_t *p, float masa) {
 
 //rrecorre cada lado(vertice i con el siguiente) y se acumula las sumatorias
     for(size_t i = 0; i < p->n; i++) {
-        vector_t a = poligono_get_coordenada(p, i);
-        vector_t b = poligono_get_coordenada(p, (i + 1) % p->n);
+        vector_t a = vector_restar(poligono_get_coordenada(p, i), poligono_get_cm(p));
+        vector_t b = vector_restar(poligono_get_coordenada(p, (i + 1) % p->n), poligono_get_cm(p));
 
         float cruz = fabsf(vector_producto_vectorial(a, b));
         float q = vector_producto_escalar(a, a) + vector_producto_escalar(a, b)
