@@ -24,9 +24,10 @@ cuerpo_rigido_t *crear_cr_vacio();
 //libera la geometria y el cuerpo de cr
 void destruir_cr(cuerpo_rigido_t *cr); 
 
-//"carga" el cuerpo. calcula m_inv y i_inv a partir de la geometria y densidad. Si fijo == true, m_inv y i_inv son 0.
+//"carga" el cuerpo. calcula m_inv y i_inv a partir de la geometria y densidad. Si fijo == true, m_inv y i_inv son 0. Se guarda UNA COPIA del poligono, el original queda al márgen y debe ser liberado manualmente.
 bool inicializar_cr(cuerpo_rigido_t *cr, poligono_t *geom, float densidad, bool fijo); 
 
+//Devuelve el poligono asociado cuerpo rígido cr
 poligono_t *cr_get_geom(cuerpo_rigido_t *cr);
 
 //define el centro de masa del cr

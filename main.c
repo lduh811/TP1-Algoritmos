@@ -4,7 +4,7 @@
 #include "simulacion.h"
 #include "render.h"
 
-#define JUEGO_FPS 1
+#define JUEGO_FPS 24
 
 int main(int argc, char *argv[]) {
     SDL_Init(SDL_INIT_VIDEO);
@@ -112,18 +112,15 @@ int main(int argc, char *argv[]) {
     while(!termino_el_juego) {
 
         //si termina el nivel:
-        if(termino_el_nivel) {
-            mundo_destruir(m);
-            destruir_nivel(nivel);
-            
-            nivel = leer_nivel(f);
-            if(nivel == NULL){
-                termino_el_juego = true;
-                break;    
-            }
+        if (termino_el_nivel) {
+            mundo_destruir(m); m = NULL;
+            destruir_nivel(nivel); nivel = NULL;
 
-            m = mundo_crear(nivel, geometrias, n_geom); 
-            if(m == NULL) termino_el_juego = true;
+            nivel = leer_nivel(f);
+            if (nivel == NULL) break;
+
+            m = mundo_crear(nivel, geometrias, n_geom);
+            if (m == NULL) break;
             termino_el_nivel = false;
         }
 
@@ -227,17 +224,14 @@ int main(int argc, char *argv[]) {
     }    
 
     //Fin del juego
-    if(!termino_el_nivel){
-        mundo_destruir(m);
-        destruir_nivel(nivel);
-    }
+    mundo_destruir(m);          // seguro con NULL
+    destruir_nivel(nivel);      // seguro con NULL
     gomera_destruir(gomera);
     destruir_geometrias(geometrias, n_geom);
     destruir_assets(assets, n_assets);
     fclose(f);
     SDL_DestroyRenderer(renderer);
     SDL_DestroyWindow(window);
-
     SDL_Quit();
     return 0;
 }

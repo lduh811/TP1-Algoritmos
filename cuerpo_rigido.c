@@ -13,7 +13,12 @@
 
 // creo un cuerpo vacio (todo en 0)
 cuerpo_rigido_t *crear_cr_vacio(void) {
-    return calloc(1, sizeof(cuerpo_rigido_t));
+    cuerpo_rigido_t *cr = malloc(sizeof(cuerpo_rigido_t));
+    cr->geometria = NULL;
+    vector_t cero = {0,0};
+    cr->v = cero;
+    cr->w = 0; cr->m_inv = 0; cr->i_inv = 0;
+    return cr;
 }
 
 

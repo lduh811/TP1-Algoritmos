@@ -53,6 +53,7 @@ objeto_t *objeto_crear(geometria_t *geometrias, bloque_t *bloque, size_t n_geom)
         return NULL;
     }
 
+    poligono_destruir(coordenadas);
     o->cr = cr; 
     return o;
 }
@@ -91,7 +92,8 @@ objeto_t *pajaro_crear(geometria_t *geometrias, size_t n_geom) {
         poligono_destruir(coordenadas);
         return NULL;
     }
-
+    
+    poligono_destruir(coordenadas);
     o->vida = 10;
     o->cr = cr; 
     return o;    

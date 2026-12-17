@@ -1,10 +1,21 @@
 #include "simulacion.h"
 void mundo_quitar(mundo_t *m, size_t i) {
+    if(m == NULL) return;
     objeto_destruir(m->objs[i]);
     m->objs[i] = m->objs[--m->n];
 }
 
 bool mundo_agregar(mundo_t *m, objeto_t *o) {
+    if(m == NULL) {
+        m = malloc(sizeof(mundo_t));
+        if(m == NULL) return false;
+        
+        m->objs = malloc(sizeof(objeto_t *));
+        if(m->objs == NULL) return false;
+        
+        m->objs[0] = o;
+        return true;
+    }
     objeto_t **aux = realloc(m->objs, sizeof(objeto_t *) * ((m->n + 1)));
     if(aux == NULL) return false;
     aux[m->n++] = o;
@@ -14,7 +25,7 @@ bool mundo_agregar(mundo_t *m, objeto_t *o) {
 }
 
 mundo_t *mundo_crear(nivel_t *nivel, geometria_t *geometrias, size_t n_geom) {
-    mundo_t *m = malloc(sizeof(*m));
+    mundo_t *m = malloc(sizeof(mundo_t));
     if (m == NULL) return NULL;
     m->objs = NULL;
     m->n = 0;
@@ -43,7 +54,6 @@ mundo_t *mundo_crear(nivel_t *nivel, geometria_t *geometrias, size_t n_geom) {
 
 
 void mundo_destruir(mundo_t *m) {
-    if (m == NULL) return;
     for (size_t i = 0; i < m->n; i++)
         objeto_destruir(m->objs[i]);
     free(m->objs);
@@ -79,6 +89,7 @@ size_t mundo_get_n_contactos(mundo_t *m) {
 vector_t mundo_contacto(mundo_t *m, size_t i) {
     return m->contactos[i];
 }
+
 size_t mundo_get_n_personajes(mundo_t *m) {
     size_t n = 0;
     for(size_t i = 0; i < m->n; i++) 
@@ -135,7 +146,7 @@ bool gomera_soltar(gomera_t *g, vector_t mouse, vector_t *cm, vector_t *vel) {
     return true;
 }
 
-void mundo_disparar(mundo_t *m, objeto_t *pajaro, vector_t cm, vector_t v) { 
+void mundo_disparar(mundo_t *m, objeto_t *pajaro, vector_t cm, vector_t v) {
     objeto_posicionar(pajaro, cm);
     objeto_arrojar(pajaro, v);
     mundo_agregar(m, pajaro);
