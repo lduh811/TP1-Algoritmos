@@ -79,4 +79,10 @@ bool objeto_evaluar(objeto_t *o, float dt, int *puntos);
 
 //si los objetos no están efectivamente chocando no hace nada. En el caso contrario, actualiza sus físicas y registra el impacto del choque en los dos objetos.
 bool objetos_chocar(objeto_t *o1, objeto_t *o2, float e, vector_t *contacto);  
+
+//consultas de solo lectura, las usa el render
+const poligono_t *objeto_get_poligono(const objeto_t *o); //forma y posicion actual
+const geometria_t *objeto_get_geometria(const objeto_t *o);  //nombre, ancho y alto
+int objeto_get_version(const objeto_t *o); //nivel de daño, para elegir la imagen
+enum materiales_t objeto_get_material(const objeto_t *o); //material, para elegir color o imagen
 #endif

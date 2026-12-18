@@ -58,6 +58,8 @@ objeto_t *objeto_crear(geometria_t *geometrias, bloque_t *bloque, size_t n_geom)
     return o;
 }
 
+
+
 objeto_t *pajaro_crear(geometria_t *geometrias, size_t n_geom) {
     cuerpo_rigido_t *cr = crear_cr_vacio();
     if(cr == NULL) return NULL;
@@ -99,6 +101,19 @@ objeto_t *pajaro_crear(geometria_t *geometrias, size_t n_geom) {
     return o;    
 }
 
+//---------
+const poligono_t *objeto_get_poligono(const objeto_t *o) {
+    return o->cr->geometria;
+}
+
+const geometria_t *objeto_get_geometria(const objeto_t *o) {
+    return o->geom;
+}
+
+int objeto_get_version(const objeto_t *o) {
+    return o->version;
+}
+//-------------
 
 enum materiales_t objeto_get_material(objeto_t *o) {
     return o->material;

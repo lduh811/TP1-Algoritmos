@@ -76,4 +76,18 @@ void gomera_tensar(gomera_t *g, vector_t mouse);
 
 //Recibe una gomera tomada y la posición del mouse que la tomo, y devuelve false si < largo_min. En el caso contrario devuelve la posición del elástico y la velocidad calculada por interfaz, y actualiza tomada = false.
 bool gomera_soltar(gomera_t *g, vector_t mouse, vector_t *cm, vector_t *vel); 
+//----------------------------------------------------------------------------------------
+//consultas de solo lectura, las usa el render
+size_t mundo_get_n(const mundo_t *m); //calidad de objetos
+
+const objeto_t *mundo_get_objeto(const mundo_t *m, size_t i);  //objeto i , con i < n
+
+long mundo_get_puntaje(const mundo_t *m); //puntos acumulados
+
+vector_t gomera_get_pos(const gomera_t *g);  //punto fijo de la gomera
+
+vector_t gomera_get_elastico(const gomera_t *g);  //punto del elastico
+
+bool gomera_esta_tomada(const gomera_t *g);  //true mientras se apunta
+
 #endif

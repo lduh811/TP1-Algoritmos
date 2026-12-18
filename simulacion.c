@@ -159,3 +159,29 @@ bool mundo_disparar_pajaro(mundo_t *m, geometria_t *geometrias, size_t n_geom, v
     mundo_disparar(m, pajaro, cm, v);
     return true;
 }
+//--------------------------------------------------------------------------------
+size_t mundo_get_n(const mundo_t *m) {
+    return m->n;  //cuantos objetos hay
+}
+
+const objeto_t *mundo_get_objeto(const mundo_t *m, size_t i) {
+    return m->objs[i];  //el puntero, sin copiar el objeto
+}
+
+long mundo_get_puntaje(const mundo_t *m) {
+    return m->puntaje;  //puntaje del mundo
+}
+
+vector_t gomera_get_pos(const gomera_t *g) {
+    return g->pos;  //copia del vector
+}
+
+vector_t gomera_get_elastico(const gomera_t *g) {
+    return g->elastico;  //copia del vector
+}
+
+bool gomera_esta_tomada(const gomera_t *g) {
+    return g->tomada;  //estado de la gomera
+}
+
+
