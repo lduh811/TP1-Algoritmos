@@ -5,77 +5,55 @@
 #define ESCALA_TEXTO 10 //pixeles por unidad para las letras
 #define GROSOR_ELASTICO 5 //cantidad de lineas del elastico
 
-struct render {
-    SDL_Renderer *renderer;  //dibujo""
-    const asset_t *assets;   //tabla que dice que imagen 
-    geometria_t *geometrias; // de aca salen los tamaños
-    size_t n_geom;           //cant geometrias
-    SDL_Texture **texturas; // texturas[i] es la de assets[i] (se comparten por archivo)
-    size_t n;               //cantidad de assets
-    bool usar_texturas;     // false: poligonos, true:texturas
-};
-
-// capas del fondo: es cuanto acompañan a la camara
-struct capa {
-    const char *nombre;              //nombre de asset
-    float ancho, alto, y, paralaje; //tamaño, altura del borde superior y paralaje
-    int desde, hasta;                //valores de i entre los que se repite
-};
-
 //tabla de las capas que van atras del juego, en orden de dibujado
 static const struct capa FONDOS[] = {
-    {"SKY",   54, 34, 33, 0.5f, -1, 1},  //cielo; se mueve poco
-    {"TREES", 53, 24, 23, 0.5f, -1, 1},  //arboles: igual que el cielo
-    {"GRASS", 39,  6,  6, 0,    -1, 2},  //pasto: fijo en el mundo
+    {"SKY", 54, 34, 33, 0.5f, -1, 1},
+    {"TREES", 53, 24, 23, 0.5f, -1, 1}, 
+    {"GRASS", 39, 6, 6, 0, -1, 2}, 
 };
 
 //la unica capa que va adelante del juego
 static const struct capa FRENTE = {"GRASS2", 30, 3, 2.5f, 0, -1, 3};
 
 //colores del modo poligonos, indexados por material
-static const SDL_Color COLORES[] = {   //en el mismo orden que el enum de materiales
-    {255, 200,   0, 255}, //MADERA: amarillo anaranjado
-    {128, 128, 255, 255}, //VIDRIO: celeste
-    {128, 128, 128, 255}, //PIEDRA: gris
-    {255, 255, 255, 255}, //FIJO: blanco
-    {  0, 255,   0, 255}, //PERSONAJE: verde
-    {255,   0,   0, 255}, //LETRA: rojo (no deberia aparecer)
-    {255,   0,   0, 255}, //FONDO: rojo (no deberia aparecer)
+static const SDL_Color COLORES[] = {
+    {255, 200, 0, 255}, //MADERA
+    {128, 128, 255, 255}, //VIDRIO
+    {128, 128, 128, 255}, //PIEDRA
+    {255, 255, 255, 255}, //FIJO
+    {0, 255, 0, 255}, //PERSONAJE
+    {255, 0, 0, 255}, //LETRA
+    {255, 0, 0, 255}, //FONDO
 };
 
-
-//------------------------------------coordenadas---------- 
-
 SDL_Point mundo_a_pantalla(const camara_t *cam, vector_t p) {
-    SDL_Point q;  //punto en pixeles 
-    q.x = VENTANA_ANCHO / 2 + (p.x - cam->c.x) * cam->e; //distancia a la camara, escalada y centrada
-    q.y = VENTANA_ALTO / 2 - (p.y - cam->c.y) * cam->e; // en pantalla v crece hacia abajo
-    return q;  ///devuelve por copia
+    SDL_Point q;
+    q.x = VENTANA_ANCHO / 2 + (p.x - cam->c.x) * cam->e; 
+    q.y = VENTANA_ALTO / 2 - (p.y - cam->c.y) * cam->e;
+    return q;
 }
 
 vector_t pantalla_a_mundo(const camara_t *cam, int u, int v) {
     vector_t p; //punto del mundo
-    p.x = cam->c.x + (u - VENTANA_ANCHO / 2) / cam->e; //cuenta inversa en x
-    p.y = cam->c.y - (v - VENTANA_ALTO / 2) / cam->e;  //cuenta inversa en y
+    p.x = cam->c.x + (u - VENTANA_ANCHO / 2) / cam->e;
+    p.y = cam->c.y - (v - VENTANA_ALTO / 2) / cam->e;
     return p;
 }
 
 void camara_arrastrar(camara_t *cam, int du) {
-    cam->c.x -= du / cam->e;      // el mundo sigue al mouse, la camara va al revws
-    if(cam->c.x < CX_MIN) cam->c.x = CX_MIN;  //tope izquierdo
-    if(cam->c.x > CX_MAX) cam->c.x = CX_MAX;  //tope derecho
+    cam->c.x -= du / cam->e;
+    if(cam->c.x < CX_MIN) cam->c.x = CX_MIN;  
+    if(cam->c.x > CX_MAX) cam->c.x = CX_MAX; 
 }
-
-
-//--------------------------------carga de texturss-------------------
 
 //indice del primer asset que usa el mismo archivo que assets[i]
 static size_t primero_con_archivo(const asset_t *assets, size_t i) {
     size_t j = 0;
-    while(strncmp(assets[j].archivo, assets[i].archivo, sizeof(assets[i].archivo)) != 0)//mientraas sean distintos
+    while(strncmp(assets[j].archivo, assets[i].archivo, sizeof(assets[i].archivo)) != 0)
         j++;  
     return j;
 }
+
 
 render_t *render_crear(SDL_Renderer *renderer, const asset_t *assets, size_t n,geometria_t *geometrias, size_t n_geom, const char *dir) {
     render_t *r = malloc(sizeof(render_t));
@@ -86,22 +64,23 @@ render_t *render_crear(SDL_Renderer *renderer, const asset_t *assets, size_t n,g
         free(r);
         return NULL;
     }
-    r->renderer = renderer;  //guardo las referencias (no copio)
+    r->renderer = renderer; 
     r->assets = assets;
     r->geometrias = geometrias;
     r->n_geom = n_geom;
     r->n = n;
-    r->usar_texturas = false;    //arrancamos en poligonos
+    r->usar_texturas = false;
 
-    for(size_t i = 0; i < n; i++) {   //recorro todos los assetes
+    for(size_t i = 0; i < n; i++) {
         size_t j = primero_con_archivo(assets, i);
-        if(j < i) {  //ese archivo ya cargo antes
+        if(j < i) { 
             r->texturas[i] = r->texturas[j];
             continue;
         }
-        char ruta[256];  //carpeta + nombre del archivo
-        snprintf(ruta, sizeof(ruta), "%s%.50s", dir, assets[i].archivo);  //%.50s: no lee mas de 50 caracteres
-        r->texturas[i] = IMG_LoadTexture(renderer, ruta);  //cargo la imagen
+        char ruta[256];
+        strcpy(ruta, dir);
+        strcat(ruta, assets[i].archivo);
+        r->texturas[i] = IMG_LoadTexture(renderer, ruta);
         if(r->texturas[i] == NULL) {
             fprintf(stderr, "Error al cargar %s\n", ruta);
             render_destruir(r);  
@@ -114,18 +93,16 @@ render_t *render_crear(SDL_Renderer *renderer, const asset_t *assets, size_t n,g
 void render_destruir(render_t *r) {
     if(r == NULL) return;
     for(size_t i = 0; i < r->n; i++)
-        if(r->texturas[i] != NULL && primero_con_archivo(r->assets, i) == i) //solo la primera vez, para no liberar dos veces
+        if(r->texturas[i] != NULL && primero_con_archivo(r->assets, i) == i)
             SDL_DestroyTexture(r->texturas[i]);
     free(r->texturas);
     free(r);
 }
 
 void render_alternar_modo(render_t *r) {
-    r->usar_texturas = !r->usar_texturas;//invierte el modo
+    r->usar_texturas = !r->usar_texturas;
 }
 
-
-//-------------------------------------auxiliares de dibujo----------------------
 
 //devuelve el indice del asset, o r->n si no esta
 static size_t buscar_asset(const render_t *r, const char *geometria, int material, int version) {
@@ -200,7 +177,7 @@ static void dibujar_poligono(const render_t *r, const camara_t *cam, const objet
 }
 
 static void dibujar_textura(const render_t *r, const camara_t *cam, const objeto_t *o) {
-    const geometria_t *geom = objeto_get_geometria(o); //nombre y tamaño
+    const geometria_t *geom = objeto_get_geometria(o, r->geometrias, r->n_geom); //nombre y tamaño
     size_t i = buscar_asset(r, geom->nombre, objeto_get_material(o), objeto_get_version(o));
     if(i == r->n) return;
 
@@ -218,7 +195,6 @@ static void dibujar_textura(const render_t *r, const camara_t *cam, const objeto
 }
 
 
-//--------------------------------texto-------------
 
 //(u, v) en coordenadas fijas de pantalla: no depende de la cámara
 static void escribir(const render_t *r, const char *texto, int u, int v) {
@@ -236,28 +212,26 @@ static void escribir(const render_t *r, const char *texto, int u, int v) {
 }
 
 
-//-------------------------------------cuadro completo-------------------
 
 void render_dibujar(const render_t *r, const camara_t *cam, const mundo_t *m, const gomera_t *g) {
     if(r->usar_texturas)
-        SDL_SetRenderDrawColor(r->renderer, 0x92, 0xCB, 0xDD, 0xFF);//celeste
+        SDL_SetRenderDrawColor(r->renderer, 0x92, 0xCB, 0xDD, 0xFF);
     else
-        SDL_SetRenderDrawColor(r->renderer, 0, 0, 0, 0xFF);//negro
-    SDL_RenderClear(r->renderer);//pintaa todo y borra el cuadro anterior
+        SDL_SetRenderDrawColor(r->renderer, 0, 0, 0, 0xFF);
+    SDL_RenderClear(r->renderer);
 
-    vector_t atras = {1, 11};           //posiciones de la gomera (enunciado)
+    vector_t atras = {1, 11}; 
     vector_t adelante = {-0.35, 11.5};
     
-    //lo que se dibuja despues tapa a lo anterior
     if(r->usar_texturas) {
-        for(size_t i = 0; i < sizeof(FONDOS) / sizeof(FONDOS[0]); i++)//cantidad de capas
+        for(size_t i = 0; i < sizeof(FONDOS) / sizeof(FONDOS[0]); i++)
             dibujar_capa(r, cam, &FONDOS[i]);
         dibujar_gomera_parte(r, cam, "GOMERA INF", atras);
     }
 
-    dibujar_elastico(r, cam, g);//en los dos modos
+    dibujar_elastico(r, cam, g);
 
-    for(size_t i = 0; i < mundo_get_n(m); i++) { //todos los objetos vivos
+    for(size_t i = 0; i < mundo_get_n(m); i++) { 
         const objeto_t *o = mundo_get_objeto(m, i);
         if(r->usar_texturas)
             dibujar_textura(r, cam, o);
@@ -270,7 +244,7 @@ void render_dibujar(const render_t *r, const camara_t *cam, const mundo_t *m, co
         dibujar_capa(r, cam, &FRENTE);
 
         char puntaje[32];
-        snprintf(puntaje, sizeof(puntaje), "SCORE: %ld", mundo_get_puntaje(m));
+        snprintf(puntaje, sizeof(puntaje), "SCORE: %ld", mundo_get_puntaje(m)); //se podrá zafar de usar esta función?
         escribir(r, puntaje, VENTANA_ANCHO - 200, 20);
     }
 }

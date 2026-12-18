@@ -29,6 +29,7 @@ Este parámetro afecta a los objetos con ROL_BLOQUE o ROL_CHANCHO
     - Los pajaros no pueden tener vida <= 0. Un objeto con ROL_BLOQUE o ROL_CHANCHO no utiliza el campo "vida".
 */
 typedef struct {
+    char nombre[15];
     cuerpo_rigido_t *cr; // cr asociado al objeto
     enum materiales_t material; // MADERA, VIDRIO, PERSONAJE...
     rol_t rol; // ROL_BLOQUE, ROL_CHANCHO...
@@ -42,10 +43,6 @@ objeto_t *objeto_crear(geometria_t *geometrias, bloque_t *bloque, size_t n_geom)
 
 objeto_t *pajaro_crear(geometria_t *geometrias, size_t n_geom);
 
-enum materiales_t objeto_get_material(objeto_t *o);
-
-rol_t objeto_get_rol(objeto_t *o);
-
 //ubica el objeto en el cm indicado
 void objeto_posicionar(objeto_t *o, vector_t cm);
 
@@ -56,7 +53,7 @@ void objeto_arrojar(objeto_t *o, vector_t v);
 void objeto_destruir(objeto_t *o);
 
 //indica si un objeto es fijo
-bool objeto_es_fijo(const objeto_t *o); 
+bool objeto_es_fijo(objeto_t *o); 
 
 //actualiza la física del objeto en un dt, con una aceleración g.
 void objeto_actualizar(objeto_t *o, vector_t g, float dt); 
@@ -82,7 +79,8 @@ bool objetos_chocar(objeto_t *o1, objeto_t *o2, float e, vector_t *contacto);
 
 //consultas de solo lectura, las usa el render
 const poligono_t *objeto_get_poligono(const objeto_t *o); //forma y posicion actual
-const geometria_t *objeto_get_geometria(const objeto_t *o);  //nombre, ancho y alto
-int objeto_get_version(const objeto_t *o); //nivel de daño, para elegir la imagen
-enum materiales_t objeto_get_material(const objeto_t *o); //material, para elegir color o imagen
+const geometria_t *objeto_get_geometria(const objeto_t *o, geometria_t *geometrias, size_t n_geom);  //nombre, ancho y alto
+const int objeto_get_version(const objeto_t *o); //nivel de daño, para elegir la imagen
+const enum materiales_t objeto_get_material(const objeto_t *o); //material, para elegir color o imagen
+const rol_t objeto_get_rol(const objeto_t *o);
 #endif

@@ -1,5 +1,5 @@
 CFLAGS = -g -Wall -Werror -std=c99 -pedantic -fno-extended-identifiers
-LFLAGS = -lm -lSDL2
+LFLAGS = -lm -lSDL2 -lSDL2_image
 
 all: angrybirds
 
@@ -21,7 +21,7 @@ objeto.o: objeto.c objeto.h cuerpo_rigido.h EJ3.h
 simulacion.o: simulacion.c simulacion.h objeto.h EJ3.h
 	gcc $(CFLAGS) -c simulacion.c
 
-EJ3.o: EJ3.o poligonos.h
+EJ3.o: EJ3.c EJ3.h poligonos.h
 	gcc $(CFLAGS) -c EJ3.c
 
 render.o: render.c render.h simulacion.h

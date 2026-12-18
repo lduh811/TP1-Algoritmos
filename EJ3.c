@@ -173,7 +173,7 @@ void destruir_nivel(nivel_t *nivel) {
     free(nivel);
 }
 
-geometria_t *cargar_geometria(geometria_t *geometrias, char *nombre, size_t n_geom) {
+geometria_t *cargar_geometria(geometria_t *geometrias, const char *nombre, size_t n_geom) {
     geometria_t *geom = NULL;
     for (size_t j = 0; j < n_geom; j++) {
         if (strcmp(geometrias[j].nombre, nombre) == 0) {
@@ -184,7 +184,7 @@ geometria_t *cargar_geometria(geometria_t *geometrias, char *nombre, size_t n_ge
     return geom;
 }
 
-bloque_t *cargar_bloque(bloque_t *bloques, char *geometria, size_t n_bloques) {
+bloque_t *cargar_bloque(bloque_t *bloques, const char *geometria, size_t n_bloques) {
     bloque_t *bloque = NULL;
     for (size_t j = 0; j < n_bloques; j++) {
         if (strcmp(bloques[j].geometria, geometria) == 0) {

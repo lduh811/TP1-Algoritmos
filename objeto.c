@@ -20,7 +20,8 @@ objeto_t *objeto_crear(geometria_t *geometrias, bloque_t *bloque, size_t n_geom)
     cuerpo_rigido_t *cr = crear_cr_vacio();
     if(cr == NULL) return NULL;
 
-    geometria_t *geometria = cargar_geometria(geometrias, bloque_get_geometria(bloque), n_geom);
+    char *nombre = bloque_get_geometria(bloque);
+    geometria_t *geometria = cargar_geometria(geometrias, nombre, n_geom);
     if(geometria == NULL) {
         destruir_cr(cr);
         return NULL;
@@ -41,8 +42,9 @@ objeto_t *objeto_crear(geometria_t *geometrias, bloque_t *bloque, size_t n_geom)
         return NULL;
     }
 
+    strcpy(o->nombre, nombre);
     o->material = bloque_get_material(bloque);
-    o->rol = rol_de_geometria(bloque_get_geometria(bloque));
+    o->rol = rol_de_geometria(o->nombre);
     o->version = 0; o->impacto_max = 0;
 
     float densidad = rol_densidad(o->rol);
@@ -84,6 +86,7 @@ objeto_t *pajaro_crear(geometria_t *geometrias, size_t n_geom) {
         return NULL;
     }
 
+    strcpy(o->nombre, "PAJARO");
     o->material = PERSONAJE;
     o->rol = rol_de_geometria("PAJARO");
     o->version = 0; o->impacto_max = 0;
@@ -101,25 +104,23 @@ objeto_t *pajaro_crear(geometria_t *geometrias, size_t n_geom) {
     return o;    
 }
 
-//---------
 const poligono_t *objeto_get_poligono(const objeto_t *o) {
-    return o->cr->geometria;
+    return cr_get_geom(o->cr);
 }
 
-const geometria_t *objeto_get_geometria(const objeto_t *o) {
-    return o->geom;
+const geometria_t *objeto_get_geometria(const objeto_t *o, geometria_t *geometrias, size_t n_geom) {
+    return cargar_geometria(geometrias, o->nombre, n_geom);
 }
 
-int objeto_get_version(const objeto_t *o) {
+const int objeto_get_version(const objeto_t *o) {
     return o->version;
 }
-//-------------
 
-enum materiales_t objeto_get_material(objeto_t *o) {
+const enum materiales_t objeto_get_material(const objeto_t *o) {
     return o->material;
 }
 
-rol_t objeto_get_rol(objeto_t *o) {
+const rol_t objeto_get_rol(const objeto_t *o) {
     return o->rol;
 }
 
@@ -136,7 +137,7 @@ void objeto_destruir(objeto_t *o) {
     free(o);
 }
 
-bool objeto_es_fijo(const objeto_t *o) {
+bool objeto_es_fijo(objeto_t *o) {
     return o->material == FIJO;
 }
 

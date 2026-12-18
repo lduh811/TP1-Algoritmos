@@ -99,8 +99,8 @@ void destruir_assets(asset_t *assets, size_t n);
 void destruir_nivel(nivel_t *nivel);
 
 //Recibe el nombre de la geometría de un bloque, lo busca en el arreglo bloques[] de tamaño n_bloques, y lo devuelve por el nombre
-bloque_t *cargar_bloque(bloque_t *bloques, char *nombre, size_t n_bloques);
+bloque_t *cargar_bloque(bloque_t *bloques, const char *geometria, size_t n_bloques);
 
 //Recibe el nombre asociado a una geometría, la busca en el arreglo geometrias[] de tamaño n_geom, y la devuelve por el nombre
-geometria_t *cargar_geometria(geometria_t *geometrias, char *nombre, size_t n_geom);
+geometria_t *cargar_geometria(geometria_t *geometrias, const char *nombre, size_t n_geom);
 #endif
