@@ -1,8 +1,4 @@
 #include "EJ3.h"
-#include <stdint.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <math.h>
 
 static bool leer_geometria(FILE *f, geometria_t *geom) {
     if (fread(geom->nombre, sizeof(char), 15, f) != 15) return false;

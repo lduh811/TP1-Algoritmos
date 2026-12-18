@@ -3,15 +3,10 @@
 #ifndef EJ3_H
 #define EJ3_H
 
+
+#include <stdint.h>
 #include "poligonos.h"
 #include "cuerpo_rigido.h"
-#include <stdint.h>
-#include <stdbool.h> 
-#include <stdio.h>
-#include <string.h>
-#include <stdlib.h>
-#include <ctype.h>
-#include <math.h>
 
 enum materiales_t {MADERA, VIDRIO, PIEDRA, FIJO, PERSONAJE, LETRA, FONDO};
 

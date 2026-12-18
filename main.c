@@ -1,13 +1,15 @@
-#include <stdbool.h>
-#include <stdio.h>
-#include <math.h>
 #include "simulacion.h"
 #include "render.h"
 
-#define JUEGO_FPS 5
+#define JUEGO_FPS 24
+#define RUTA_ARCHIVO "./archivos_20262_tp1/assets.bin"
 
 int main(int argc, char *argv[]) {
-    SDL_Init(SDL_INIT_VIDEO);
+    FILE *f = fopen(RUTA_ARCHIVO, "rb");
+    if (f == NULL) {
+        perror(RUTA_ARCHIVO);
+        return 1;
+    }    
 
     SDL_Window *window;
     SDL_Renderer *renderer;
@@ -17,16 +19,7 @@ int main(int argc, char *argv[]) {
     SDL_SetWindowTitle(window, "Angry Birds");
     fprintf(stderr, "%s\n", SDL_GetError());
 
-    FILE *f = fopen("./archivos_20262_tp1/assets.bin", "rb");    
-    if(f == NULL) {
-        fprintf(stderr, "Error: archivo corrupto o incompleto.\n");
-        SDL_DestroyRenderer(renderer);
-        SDL_DestroyWindow(window);
-        SDL_Quit();
-        return 1;
-    }
 
-    printf("vamos bien\n");
     size_t n_geom = 0;
     geometria_t *geometrias = leer_geometrias(f,&n_geom);
     if(geometrias == NULL) {
@@ -60,10 +53,10 @@ int main(int argc, char *argv[]) {
     if(nivel == NULL) {
         fprintf(stderr, "No se pudo leer el nivel.\n");
         
-        fclose(f);
         destruir_geometrias(geometrias, n_geom);
         destruir_assets(assets, n_assets);
         destruir_nivel(nivel);
+        fclose(f);
         SDL_DestroyRenderer(renderer);
         SDL_DestroyWindow(window);
         SDL_Quit();
@@ -82,11 +75,11 @@ int main(int argc, char *argv[]) {
     //Se crea el primer nivel
     mundo_t *m = mundo_crear(nivel, geometrias, n_geom);
     if(m == NULL) {
-        fprintf(stderr, "Error al crear el mundo.\n");      
-        fclose(f);
+        fprintf(stderr, "Error al crear el mundo.\n");  
         destruir_geometrias(geometrias, n_geom);
         destruir_assets(assets, n_assets);
-        destruir_nivel(nivel);
+        destruir_nivel(nivel);    
+        fclose(f);
         SDL_DestroyRenderer(renderer);
         SDL_DestroyWindow(window);
         SDL_Quit();
@@ -96,17 +89,17 @@ int main(int argc, char *argv[]) {
     gomera_t *gomera = gomera_crear(pos_gomera, 2, 2, 7.5);
     if(gomera == NULL) {
         fprintf(stderr, "Error al crear la gomera.\n");  
-        fclose(f);
         mundo_destruir(m);
         destruir_geometrias(geometrias, n_geom);
         destruir_assets(assets, n_assets);
         destruir_nivel(nivel);
+        fclose(f);
         SDL_DestroyRenderer(renderer);
         SDL_DestroyWindow(window);
         SDL_Quit();
         return 1;
     }
-    bool termino_el_juego = false, termino_el_nivel = false, pause = false;
+    bool termino_el_juego = false, termino_el_nivel = false;
     int u_anterior = 0;
     bool m_arrastre = false, disparando = false;
     while(!termino_el_juego) {
@@ -116,12 +109,24 @@ int main(int argc, char *argv[]) {
             mundo_destruir(m); m = NULL;
             destruir_nivel(nivel); nivel = NULL;
 
+            termino_el_nivel = false;
             nivel = leer_nivel(f);
-            if (nivel == NULL) break;
+            if (nivel == NULL) {
+                termino_el_juego = true;
+            }
 
             m = mundo_crear(nivel, geometrias, n_geom);
-            if (m == NULL) break;
-            termino_el_nivel = false;
+            if (m == NULL) {
+                fprintf(stderr, "Error al crear el mundo.\n"); 
+                destruir_geometrias(geometrias, n_geom);
+                destruir_assets(assets, n_assets);
+                destruir_nivel(nivel); 
+                fclose(f);
+                SDL_DestroyRenderer(renderer);
+                SDL_DestroyWindow(window);
+                SDL_Quit();
+                return 1;
+            }
         }
 
         //idea para la interacción con el usuario, hay que ajustar la firma de funciones
@@ -174,11 +179,12 @@ int main(int argc, char *argv[]) {
                     disparando = false;
                     if(gomera_soltar(gomera, mouse, &pajaro_cm, &pajaro_vel)) {
                         if(!mundo_disparar_pajaro(m, geometrias, n_geom, pajaro_cm, pajaro_vel)) {
+                            gomera_destruir(gomera);
                             mundo_destruir(m);
-                            fclose(f);
                             destruir_geometrias(geometrias, n_geom);
                             destruir_assets(assets, n_assets);
                             destruir_nivel(nivel);
+                            fclose(f);
                             SDL_DestroyRenderer(renderer);
                             SDL_DestroyWindow(window);
                             SDL_Quit();
@@ -192,14 +198,12 @@ int main(int argc, char *argv[]) {
         SDL_RenderClear(renderer);
         SDL_SetRenderDrawColor(renderer, 0xFF, 0xFF, 0xFF, 0x00);
 
-        //simulacion
-        if(!pause)
-            for(size_t i = 0; i < 200; i++) {
-                actualizar_mundo(m, g, (float) 1 / (JUEGO_FPS*200), 0.5);
-            }
-        if(mundo_get_n_personajes(m) == 0){
-            termino_el_nivel = true;
-            printf("Se acabaron los personajes.\n");}
+    //simulacion
+        for(size_t i = 0; i < 200; i++) {
+            actualizar_mundo(m, g, (float) 1 / (JUEGO_FPS*200), 0.5);
+        }
+        if(mundo_get_n_personajes(m) == 0)
+            termino_el_nivel = true;;
 
         //renderizado
         for(size_t i = 0; i < m->n; i++) {
@@ -218,8 +222,8 @@ int main(int argc, char *argv[]) {
         ticks = SDL_GetTicks() - ticks;
         if(ticks < 1000 / JUEGO_FPS)
             SDL_Delay(1000 / JUEGO_FPS - ticks);
-        else
-            printf("Perdiendo cuadros\n");
+        //else
+        //    printf("Perdiendo cuadros\n");
         ticks = SDL_GetTicks();
     }    
 
