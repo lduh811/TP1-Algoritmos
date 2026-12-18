@@ -1,7 +1,7 @@
 #include "simulacion.h"
 #include "render.h"
 
-#define JUEGO_FPS 5
+#define JUEGO_FPS 24
 #define RUTA_ASSETS "./archivos_20262_tp1/"
 #define RUTA_BIN "./archivos_20262_tp1/assets.bin"
 
@@ -80,7 +80,7 @@ int main(int argc, char *argv[]) {
     }
     
     vector_t centro = {30, 12};
-    float e = 6;
+    float e = 10;
     camara_t c = {centro, e};
     render_t *r = render_crear(renderer, assets, n_assets, geometrias, n_geom, RUTA_ASSETS);
     if(r == NULL) {

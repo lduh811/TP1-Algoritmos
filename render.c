@@ -2,7 +2,7 @@
 
 #define CX_MIN 20  //lo mas a la izquierda que puede ir la camara (enunciado)
 #define CX_MAX 65 //lo mas a la derecha
-#define ESCALA_TEXTO 10 //pixeles por unidad para las letras
+#define ESCALA_TEXTO 1 //1 = cada letra con el tamaño original de su imagen (en pixeles)
 #define GROSOR_ELASTICO 5 //cantidad de lineas del elastico
 
 //tabla de las capas que van atras del juego, en orden de dibujado
@@ -70,6 +70,7 @@ render_t *render_crear(SDL_Renderer *renderer, const asset_t *assets, size_t n,g
     r->n_geom = n_geom;
     r->n = n;
     r->usar_texturas = false;
+    SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "linear"); //suaviza al achicar/agrandar (se lee al crear las texturas)
 
     for(size_t i = 0; i < n; i++) {
         size_t j = primero_con_archivo(assets, i);
@@ -146,9 +147,22 @@ static void dibujar_gomera_parte(const render_t *r, const camara_t *cam, const c
     size_t i = 0;
     while(i < r->n && strncmp(r->assets[i].geometria, nombre, sizeof(r->assets[i].geometria)) != 0) //busco solo por nombre
         i++;
-    geometria_t *geom = cargar_geometria(r->geometrias, (char *)nombre, r->n_geom);//para el tamañno
-    if(i == r->n || geom == NULL) return;//falta algo no dibuja
+    if(i == r->n) return;//no hay asset, no dibuja
+    geometria_t *geom = cargar_geometria(r->geometrias, nombre, r->n_geom);//para el tamañno
+    if(geom == NULL) { //si no hay geometria uso el tamaño de la imagen, 1 pixel = 1 pixel
+        dibujar_en_esquina(r, cam, i, p, r->assets[i].tamano[0] / cam->e, r->assets[i].tamano[1] / cam->e, true);
+        return;
+    }
     dibujar_en_esquina(r, cam, i, p, geom->ancho, geom->alto, true);//con recorte
+}
+
+//dibuja un asset de PERSONAJE con su centro en el punto c (mundo), sin rotar
+static void dibujar_centrado(const render_t *r, const camara_t *cam, const char *nombre, vector_t c) {
+    size_t i = buscar_asset(r, nombre, PERSONAJE, 0);
+    geometria_t *geom = cargar_geometria(r->geometrias, nombre, r->n_geom);
+    if(i == r->n || geom == NULL) return;
+    vector_t esquina = {c.x - geom->ancho / 2, c.y + geom->alto / 2}; //esquina superior izquierda
+    dibujar_en_esquina(r, cam, i, esquina, geom->ancho, geom->alto, true);
 }
 
 static void dibujar_elastico(const render_t *r, const camara_t *cam, const gomera_t *g) {
@@ -201,11 +215,10 @@ static void escribir(const render_t *r, const char *texto, int u, int v) {
     for(; *texto != '\0'; texto++) {  //un caracter por vuelta
         char letra[2] = {*texto, '\0'};  //string de una letra, asi se llama su geometria
         size_t i = buscar_asset(r, letra, LETRA, 0);
-        geometria_t *geom = cargar_geometria(r->geometrias, letra, r->n_geom);
-        if(i == r->n || geom == NULL) continue;  //caracter sin dibujo: lo salteo
+        if(i == r->n) continue;  //caracter sin dibujo: lo salteo
 
         SDL_Rect recorte = recorte_de(&r->assets[i]);
-        SDL_Rect destino = {u, v, geom->ancho * ESCALA_TEXTO, geom->alto * ESCALA_TEXTO};
+        SDL_Rect destino = {u, v, recorte.w * ESCALA_TEXTO, recorte.h * ESCALA_TEXTO}; //tamaño de la imagen, no de la geometria
         SDL_RenderCopy(r->renderer, r->texturas[i], &recorte, &destino);
         u += destino.w;  //avanza el ancho de la letra
     }
@@ -226,10 +239,15 @@ void render_dibujar(const render_t *r, const camara_t *cam, const mundo_t *m, co
     if(r->usar_texturas) {
         for(size_t i = 0; i < sizeof(FONDOS) / sizeof(FONDOS[0]); i++)
             dibujar_capa(r, cam, &FONDOS[i]);
-        dibujar_gomera_parte(r, cam, "GOMERA INF", atras);
+        dibujar_gomera_parte(r, cam, "GOMERA ATRAS", atras);
     }
 
     dibujar_elastico(r, cam, g);
+
+    if(r->usar_texturas && gomera_esta_tomada(g)) { //mientras se estira: la badana y el pajaro en la punta
+        dibujar_centrado(r, cam, "BADANA", gomera_get_elastico(g));
+        dibujar_centrado(r, cam, "PAJARO", gomera_get_elastico(g));
+    }
 
     for(size_t i = 0; i < mundo_get_n(m); i++) { 
         const objeto_t *o = mundo_get_objeto(m, i);
@@ -240,7 +258,7 @@ void render_dibujar(const render_t *r, const camara_t *cam, const mundo_t *m, co
     }
 
     if(r->usar_texturas) {  //lo que va por delante
-        dibujar_gomera_parte(r, cam, "GOMERA SUP", adelante);
+        dibujar_gomera_parte(r, cam, "GOMERA ADEL", adelante);
         dibujar_capa(r, cam, &FRENTE);
 
         char puntaje[32];

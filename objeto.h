@@ -80,7 +80,7 @@ bool objetos_chocar(objeto_t *o1, objeto_t *o2, float e, vector_t *contacto);
 //consultas de solo lectura, las usa el render
 const poligono_t *objeto_get_poligono(const objeto_t *o); //forma y posicion actual
 const geometria_t *objeto_get_geometria(const objeto_t *o, geometria_t *geometrias, size_t n_geom);  //nombre, ancho y alto
-const int objeto_get_version(const objeto_t *o); //nivel de daño, para elegir la imagen
-const enum materiales_t objeto_get_material(const objeto_t *o); //material, para elegir color o imagen
-const rol_t objeto_get_rol(const objeto_t *o);
+int objeto_get_version(const objeto_t *o); //nivel de daño, para elegir la imagen
+enum materiales_t objeto_get_material(const objeto_t *o); //material, para elegir color o imagen
+rol_t objeto_get_rol(const objeto_t *o);
 #endif

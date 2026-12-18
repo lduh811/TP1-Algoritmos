@@ -112,15 +112,15 @@ const geometria_t *objeto_get_geometria(const objeto_t *o, geometria_t *geometri
     return cargar_geometria(geometrias, o->nombre, n_geom);
 }
 
-const int objeto_get_version(const objeto_t *o) {
+int objeto_get_version(const objeto_t *o) {
     return o->version;
 }
 
-const enum materiales_t objeto_get_material(const objeto_t *o) {
+enum materiales_t objeto_get_material(const objeto_t *o) {
     return o->material;
 }
 
-const rol_t objeto_get_rol(const objeto_t *o) {
+rol_t objeto_get_rol(const objeto_t *o) {
     return o->rol;
 }
 
