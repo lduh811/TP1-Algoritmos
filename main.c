@@ -27,23 +27,20 @@ int main(int argc, char *argv[]) {
     vector_t centro = {30, 12};
     float e = 10;
     camara_t c = {centro, e};
-    render_t *r = render_crear(renderer, juego_get_assets(juego), juego_get_n_assets(juego), juego_get_geometrias(juego), juego_get_n_geom(juego), RUTA_ASSETS);
-    if(r == NULL) {
-        fprintf(stderr, "Error al crear el render.\n"); 
-        render_destruir(r);
-        juego_destruir(juego);
-        fclose(f);
-        SDL_DestroyRenderer(renderer);
-        SDL_DestroyWindow(window);
-        SDL_Quit();
-        return 1;
-    }
     
     vector_t g = {0, -9.81};
 
     bool termino_el_juego = false, termino_el_nivel = false;
     int u_anterior = 0;
     bool m_arrastre = false, disparando = false;
+
+    
+    render_t *r = render_crear(renderer, juego_get_assets(juego), juego_get_n_assets(juego), juego_get_geometrias(juego), juego_get_n_geom(juego), RUTA_ASSETS);
+    if(r == NULL) {
+        fprintf(stderr, "Error al crear el render.\n");
+        termino_el_juego = true;
+    }
+
     unsigned int ticks = SDL_GetTicks();
 
     while(!termino_el_juego) {
@@ -98,13 +95,8 @@ int main(int argc, char *argv[]) {
                 if(m_arrastre) 
                     m_arrastre = false;
                 else if (disparando) {
-                    vector_t pajaro_vel, pajaro_cm;
+                    juego_disparar(juego, mouse);
                     disparando = false;
-                    if(gomera_soltar(juego_get_gomera(juego), mouse, &pajaro_cm, &pajaro_vel)) {
-                        if(!mundo_disparar_pajaro(juego_get_mundo(juego), juego_get_geometrias(juego), juego_get_n_geom(juego), pajaro_cm, pajaro_vel)) {
-                            fprintf(stderr, "No se pudo disparar el pájaro.\n");
-                        } 
-                    }
                 }
             }
         }

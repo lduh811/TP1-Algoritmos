@@ -126,3 +126,12 @@ size_t juego_get_n_geom(juego_t *j) {
 nivel_t *juego_get_nivel(juego_t *j) {
     return j->nivel;
 }
+
+void juego_disparar(juego_t *j, vector_t mouse) {
+    vector_t pajaro_vel, pajaro_cm;
+    if(gomera_soltar(j->gomera, mouse, &pajaro_cm, &pajaro_vel)) {
+        if(!mundo_disparar_pajaro(j->mundo, j->geometrias, j->n_geom, pajaro_cm, pajaro_vel)) {
+            fprintf(stderr, "No se pudo disparar el pájaro.\n");
+        } 
+    }
+}
