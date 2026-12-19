@@ -3,10 +3,10 @@ LFLAGS = -lm -lSDL2 -lSDL2_image
 
 all: angrybirds
 
-angrybirds: main.o poligonos.o cuerpo_rigido.o objeto.o simulacion.o EJ3.o render.o 
-	gcc main.o poligonos.o cuerpo_rigido.o objeto.o simulacion.o EJ3.o render.o -o angrybirds $(LFLAGS)
+angrybirds: main.o poligonos.o cuerpo_rigido.o objeto.o simulacion.o EJ3.o render.o juego.o
+	gcc main.o poligonos.o cuerpo_rigido.o objeto.o simulacion.o EJ3.o render.o juego.o -o angrybirds $(LFLAGS)
 
-main.o: main.c simulacion.h render.h EJ3.h
+main.o: main.c simulacion.h render.h juego.h EJ3.h
 	gcc $(CFLAGS) -c main.c
 
 poligonos.o: poligonos.c poligonos.h
@@ -26,6 +26,9 @@ EJ3.o: EJ3.c EJ3.h poligonos.h
 
 render.o: render.c render.h simulacion.h
 	gcc $(CFLAGS) -c render.c
+
+juego.o: juego.c juego.h simulacion.h 
+	gcc $(CFLAGS) -c juego.c
 
 clean:
 	rm -f *.o angrybirds
