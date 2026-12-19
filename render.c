@@ -226,6 +226,22 @@ static void escribir(const render_t *r, const char *texto, int u, int v) {
 
 
 
+//convierte un numero (>= 0) en texto, digito por digito
+static void numero_a_texto(long n, char texto[]) {
+    char al_reves[20]; //los digitos salen de atras para adelante
+    size_t k = 0;
+    if(n == 0)
+        al_reves[k++] = '0';
+    while(n > 0) {
+        al_reves[k++] = '0' + n % 10; //ultimo digito, sumado al caracter '0'
+        n /= 10;                      //me quedo con el resto del numero
+    }
+    size_t j = 0;
+    while(k > 0)
+        texto[j++] = al_reves[--k];   //los doy vuelta
+    texto[j] = '\0';
+}
+
 void render_dibujar(const render_t *r, const camara_t *cam, const mundo_t *m, const gomera_t *g) {
     if(r->usar_texturas)
         SDL_SetRenderDrawColor(r->renderer, 0x92, 0xCB, 0xDD, 0xFF);
@@ -261,8 +277,11 @@ void render_dibujar(const render_t *r, const camara_t *cam, const mundo_t *m, co
         dibujar_gomera_parte(r, cam, "GOMERA ADEL", adelante);
         dibujar_capa(r, cam, &FRENTE);
 
+        char numero[20];
         char puntaje[32];
-        snprintf(puntaje, sizeof(puntaje), "SCORE: %ld", mundo_get_puntaje(m)); //se podrá zafar de usar esta función?
+        numero_a_texto(mundo_get_puntaje(m), numero);
+        strcpy(puntaje, "SCORE: ");
+        strcat(puntaje, numero);
         escribir(r, puntaje, VENTANA_ANCHO - 200, 20);
     }
 }
