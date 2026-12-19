@@ -45,20 +45,15 @@ void camara_arrastrar(camara_t *cam, int du);
 
 
 //carga una textura por cada archivo distinto de assets[]. dir termina en '/'. Devuelve NULL si falla
-render_t *render_crear(SDL_Renderer *renderer, const asset_t *assets, size_t n,
-                       geometria_t *geometrias, size_t n_geom, const char *dir);
+render_t *render_crear(SDL_Renderer *renderer, const asset_t *assets, size_t n, geometria_t *geometrias, size_t n_geom, const char *dir);
 
+//Limpia la memoria del render r.
 void render_destruir(render_t *r);
 
-//cambia entre poligonos y texturas (tecla g)
+//cambia entre poligonos y texturas
 void render_alternar_modo(render_t *r);
 
 //dibuja un cuadro completo (no llama a SDL_RenderPresent)
 void render_dibujar(const render_t *r, const camara_t *cam, const mundo_t *m, const gomera_t *g);
 
-void arrastrar_pantalla(int u, int v, vector_t *centro, float escala, int du);
-
-void dibujar_objeto(SDL_Renderer *renderer, objeto_t *objeto, vector_t centro, float e);
-
-void dibujar_contacto(SDL_Renderer *r, vector_t p, vector_t centro, float e);
 #endif

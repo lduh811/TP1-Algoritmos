@@ -1,6 +1,6 @@
 #include "render.h"
 #include "juego.h"
-#define JUEGO_FPS 24
+#define JUEGO_FPS 10
 #define RUTA_ASSETS "./archivos_20262_tp1/"
 #define RUTA_BIN "./archivos_20262_tp1/assets.bin"
 
@@ -105,8 +105,8 @@ int main(int argc, char *argv[]) {
         SDL_SetRenderDrawColor(renderer, 0xFF, 0xFF, 0xFF, 0x00);
 
     //simulacion
-        for(size_t i = 0; i < 200; i++) {
-            actualizar_mundo(juego_get_mundo(juego), g, (float) 1 / (JUEGO_FPS*200), 0.5);
+        for(size_t i = 0; i < 100; i++) {
+            actualizar_mundo(juego_get_mundo(juego), g, (float) 1 / (JUEGO_FPS*100), 0.5);
         }
         if(mundo_get_n_personajes(juego_get_mundo(juego)) == 0)
             termino_el_nivel = true;;
@@ -124,8 +124,8 @@ int main(int argc, char *argv[]) {
     }    
 
     //Fin del juego
-    juego_destruir(juego);
     render_destruir(r);
+    juego_destruir(juego);
     fclose(f);
     SDL_DestroyRenderer(renderer);
     SDL_DestroyWindow(window);

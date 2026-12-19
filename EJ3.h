@@ -1,4 +1,4 @@
-/*En esta biblioteca vamos a guardar todo lo referido al procesamiento de ARCHIVOS!*/
+/*Esta biblioteca corresponde a los TDAs implementados en el Ejercicio Obligatorio 3 para manejar archivos binarios.*/
 
 #ifndef EJ3_H
 #define EJ3_H

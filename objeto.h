@@ -4,7 +4,7 @@ la principal utilidad esta en la parte de los choques y versiones*/
 #define OBJETO_H
 #include "EJ3.h"
 
-//cada objeto tiene ciertas propiedades según su rol, que define su tipo de geometria o material
+//cada objeto tiene ciertas propiedades según su rol, que define su tipo de geometria o material.
 typedef enum { ROL_BLOQUE, ROL_CHANCHO, ROL_PAJARO } rol_t; 
 
 //Asocia a un nombre de geometría un rol y una densidad específica
@@ -14,7 +14,7 @@ struct info_rol {
     float densidad;
 };
 
-static const struct info_rol TABLA_ROLES[] = {
+static const struct info_rol tabla_roles[] = {
     {"PAJARO", ROL_PAJARO, 20},
     {"PIG", ROL_CHANCHO, 10},
     {"PIG2", ROL_CHANCHO, 10},
@@ -41,6 +41,7 @@ typedef struct {
 //crea un objeto a partir de un bloque y una lista de geometrias determinada, asociando por el nombre un rol determinado. Los pájaros se inicializan con vida = 10, y los bloques con version = 0.
 objeto_t *objeto_crear(geometria_t *geometrias, bloque_t *bloque, size_t n_geom); 
 
+//Similar a objeto_crear pero devuelve específicamente un objeto con los atributos de un pájaro (vida = 10, además de su geometría particular).
 objeto_t *pajaro_crear(geometria_t *geometrias, size_t n_geom);
 
 //ubica el objeto en el cm indicado
@@ -77,10 +78,19 @@ bool objeto_evaluar(objeto_t *o, float dt, int *puntos);
 //si los objetos no están efectivamente chocando no hace nada. En el caso contrario, actualiza sus físicas y registra el impacto del choque en los dos objetos.
 bool objetos_chocar(objeto_t *o1, objeto_t *o2, float e, vector_t *contacto);  
 
-//consultas de solo lectura, las usa el render
-const poligono_t *objeto_get_poligono(const objeto_t *o); //forma y posicion actual
-const geometria_t *objeto_get_geometria(const objeto_t *o, geometria_t *geometrias, size_t n_geom);  //nombre, ancho y alto
-int objeto_get_version(const objeto_t *o); //nivel de daño, para elegir la imagen
-enum materiales_t objeto_get_material(const objeto_t *o); //material, para elegir color o imagen
+//Devuelve el polígono asociado al objeto o.
+const poligono_t *objeto_get_poligono(const objeto_t *o); 
+
+//devuelve la geometría asociada al objeto o.
+const geometria_t *objeto_get_geometria(const objeto_t *o, geometria_t *geometrias, size_t n_geom); 
+
+//Devuelve la versión del objeto actual o.
+//PRECONDICIÓN: o tiene ROL_BLOQUE
+int objeto_get_version(const objeto_t *o); 
+
+//Devuelve el material del objeto o.
+enum materiales_t objeto_get_material(const objeto_t *o); 
+
+//Devuelve el rol del objeto o.
 rol_t objeto_get_rol(const objeto_t *o);
 #endif

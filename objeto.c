@@ -3,16 +3,16 @@
 
 static rol_t rol_de_geometria(const char *nombre) {
     for (size_t i = 0; i < 3; i++)
-        if (strcmp(nombre, TABLA_ROLES[i].nombre) == 0)
-            return TABLA_ROLES[i].rol;
+        if (strcmp(nombre, tabla_roles[i].nombre) == 0)
+            return tabla_roles[i].rol;
     return ROL_BLOQUE;  
 }
 
 static float rol_densidad(rol_t rol) {
     float densidad = 10;
     for (size_t i = 0; i < 3; i++)
-        if (TABLA_ROLES[i].rol == rol)
-            densidad = TABLA_ROLES[i].densidad;
+        if (tabla_roles[i].rol == rol)
+            densidad = tabla_roles[i].densidad;
     return densidad;
 }
 
@@ -54,6 +54,7 @@ objeto_t *objeto_crear(geometria_t *geometrias, bloque_t *bloque, size_t n_geom)
         poligono_destruir(coordenadas);
         return NULL;
     }
+    o->vida = 5;
 
     poligono_destruir(coordenadas);
     o->cr = cr; 
@@ -168,7 +169,7 @@ bool objeto_evaluar(objeto_t *o, float dt, int *puntos) {
         return false;
     }
 
-    if(o->rol == ROL_PAJARO) {
+    if(o->rol == ROL_PAJARO || o->rol == ROL_CHANCHO) {
         o->vida -= dt;
         if(o->vida <= 0) {
             o->impacto_max = 0;
