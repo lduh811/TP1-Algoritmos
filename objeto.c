@@ -1,6 +1,5 @@
 #include "objeto.h"
 
-
 static rol_t rol_de_geometria(const char *nombre) {
     for (size_t i = 0; i < 3; i++)
         if (strcmp(nombre, tabla_roles[i].nombre) == 0)
@@ -99,7 +98,7 @@ objeto_t *pajaro_crear(geometria_t *geometrias, size_t n_geom) {
     }
     
     poligono_destruir(coordenadas);
-    o->vida = 5;
+    o->vida = 10;
     o->cr = cr; 
     return o;    
 }

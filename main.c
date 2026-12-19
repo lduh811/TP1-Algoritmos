@@ -1,6 +1,6 @@
 #include "render.h"
 #include "juego.h"
-#define JUEGO_FPS 10
+#define JUEGO_FPS 24
 #define RUTA_ASSETS "./archivos_20262_tp1/"
 #define RUTA_BIN "./archivos_20262_tp1/assets.bin"
 
@@ -118,8 +118,8 @@ int main(int argc, char *argv[]) {
         ticks = SDL_GetTicks() - ticks;
         if(ticks < 1000 / JUEGO_FPS)
             SDL_Delay(1000 / JUEGO_FPS - ticks);
-        //else
-        //    printf("Perdiendo cuadros\n");
+        else
+            printf("Perdiendo cuadros\n");
         ticks = SDL_GetTicks();
     }    
 
