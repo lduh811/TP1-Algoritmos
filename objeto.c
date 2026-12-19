@@ -54,8 +54,6 @@ objeto_t *objeto_crear(geometria_t *geometrias, bloque_t *bloque, size_t n_geom)
         poligono_destruir(coordenadas);
         return NULL;
     }
-    if(o->material == PERSONAJE)
-        o->vida = 5;
 
     poligono_destruir(coordenadas);
     o->cr = cr; 
@@ -170,7 +168,7 @@ bool objeto_evaluar(objeto_t *o, float dt, int *puntos) {
         return false;
     }
 
-    if(o->rol == ROL_PAJARO || o->rol == ROL_CHANCHO) {
+    if(o->rol == ROL_PAJARO) {
         o->vida -= dt;
         if(o->vida <= 0) {
             o->impacto_max = 0;
